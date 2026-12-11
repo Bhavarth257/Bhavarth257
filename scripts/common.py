@@ -1,6 +1,7 @@
 """Colours, 3D projection and animation helpers shared by the banner and the scenes."""
 
 import math
+import re
 from pathlib import Path
 
 ASSETS = Path(__file__).parent.parent / "assets"
@@ -90,6 +91,14 @@ class Scene:
         self.body += parts
 
     def animate(self, name, frames, seconds, still=0, timing="linear"):
+        # turn the short way round: 179 -> -179 degrees must not become a full spin back
+        last = None
+        for i, (t, css) in enumerate(frames):
+            found = re.search(r"rotate\((-?[\d.]+)deg\)", css)
+            if found:
+                angle = float(found[1])
+                last = angle if last is None else last + (angle - last + 180) % 360 - 180
+                frames[i] = t, css.replace(found[0], f"rotate({n(last)}deg)")
         self.css.append(keyframes(name, frames)
                         + f".{name}{{{frames[still][1]};animation:{name} {n(seconds)}s {timing} infinite}}")
 

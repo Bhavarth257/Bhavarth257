@@ -7,7 +7,7 @@ C++ servo drivers, 3D path planning, person tracking, multi-robot search with no
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Autonomous_swarm_bots"><img src="assets/swarm.svg" width="100%" alt="Three wheel-leg robots crossing rubble while their bodies stay level"></a>
+<a href="https://github.com/Bhavarth257/Autonomous_swarm_bots"><img src="assets/swarm.svg" width="100%" alt="Three robots searching a collapsed building together, mapping it and finding victims"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Autonomous_swarm_bots">Rescue swarm</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by two Python scripts: <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>. In the banner, a wall rises when a robot first comes within lidar range of it.</sub>
+<sub>Everything above is drawn by Python scripts. The rescue swarm is a small simulation of its own, with A* paths, lidar rays and shared rooms: <a href="scripts/swarm.py">swarm.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>

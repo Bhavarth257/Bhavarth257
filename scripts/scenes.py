@@ -7,6 +7,7 @@ import math
 import random
 
 from common import AMBER, BACK, RAMP, Scene, blend, ease, limb, line, mix, move, n, tone
+from swarm import swarm
 
 W, H = 420, 210
 BLUE, CYAN, WHITE = RAMP[1:]
@@ -27,75 +28,6 @@ def track(value, stops):
 def flat_plane(s):
     """Like Scene.ground, but centred on the current position."""
     return " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-
-
-# --- rescue swarm: three robots cross the rubble, bodies level, legs folding --------------
-
-def swarm():
-    s = Scene(W, H, 194, 142, .57, turn=.36)
-    period, seconds, wheel, body, link = 660, 12, 17, 84, 38
-    steps = [(60, 130, 12), (190, 235, 24), (235, 300, 13), (372, 396, 18), (470, 560, 26), (560, 600, 12)]
-    s.add(s.grid(-520, 520, -300, 300, 40, .15))
-    vx, vy = (b - a for a, b in zip(s.p(0, 0), s.p(period, 0)))
-    turn_time = seconds / (period / (2 * math.pi * wheel))
-    s.css.append(f"@keyframes go{{to{{transform:translate({n(-vx)}px,{n(-vy)}px)}}}}.go{{animation:go {seconds}s linear infinite}}"
-                 f"@keyframes o{{to{{transform:rotate(360deg)}}}}.o{{animation:o {n(turn_time)}s linear infinite}}"
-                 "@keyframes k{50%{opacity:.35}}.k{animation:k 1.6s ease-in-out infinite}")
-    # one unit of depth, measured inside an upright drawing
-    sx = -s.sin / s.cos
-    sy = (s.cos * s.flat - sx * s.sin * s.flat) / s.up
-
-    for i, (lane, at, shift) in enumerate(((-118, -70, 250), (0, 66, 0), (118, -96, 430))):
-        def height(x):
-            """Wheel lift over the debris, as a circle rolling on it."""
-            best = 0
-            for k in range(-1, 3):
-                for x0, x1, top in steps:
-                    gap = max(x0 + k * period - x, x - x1 - k * period, 0)
-                    if gap < wheel:
-                        best = max(best, top + math.sqrt(wheel ** 2 - gap ** 2) - wheel)
-            return best
-
-        blocks = sorted((x0 - shift + k * period, x1 - x0, top) for k in range(-1, 4) for x0, x1, top in steps)
-        s.add('<g class="go">')
-        s.add(*(s.box(x, lane - 38, 0, w, 76, top, .2 + top / 260) for x, w, top in blocks if -480 < x < 480 + period))
-        s.add("</g>")
-        for name, hip in (("a", -46), ("b", 46)):
-            wheels, upper, lower = [], [], []
-            for j in range(73):
-                y = -wheel - height(at + hip + shift + period * j / 72)
-                half = (y + body) / 2
-                out = math.sqrt(max(link ** 2 - half ** 2, 0))
-                knee = (hip + (out if hip > 0 else -out), -body + half)
-                wheels.append((j / 72, move((hip, y))))
-                upper.append((j / 72, limb((hip, -body), knee, link)))
-                lower.append((j / 72, limb(knee, (hip, y), link)))
-            for part, frames in (("w", wheels), ("u", upper), ("l", lower)):
-                s.animate(f"{part}{name}{i}", frames, seconds)
-
-        def legs(side, near):
-            out = f'<g transform="{s.upright(lane + side)} translate({at} 0)">'
-            for name in "ab":
-                tyre = "".join(f'<circle cx="{n(sx * d)}" cy="{n(sy * d)}" r="{wheel}" fill="{tone(.12 if d < 4 else .3)}"/>' for d in (-6, -3, 0, 3, 5))
-                hub = (f'<g transform="translate({n(sx * 5)} {n(sy * 5)})"><circle r="{wheel - 1}" fill="none" stroke="{CYAN}" stroke-width="2"/>'
-                       f'<g class="o"><path d="M-12 0H12M0-12V12" stroke="{tone(.75)}" stroke-width="2.4"/></g><circle r="4.5" fill="{WHITE}"/></g>')
-                out += (f'<g class="u{name}{i}"><rect y="-5" width="{link}" height="10" fill="{tone(.62 if near else .3)}"/></g>'
-                        f'<g class="l{name}{i}"><rect y="-4" width="{link}" height="8" fill="{tone(.5 if near else .25)}"/>'
-                        f'<circle r="6" fill="{tone(.85 if near else .4)}"/></g>'
-                        f'<g class="w{name}{i}">{tyre}{hub if near else ""}</g>')
-            return out + "</g>"
-
-        head, mast, tip = s.p(at + 62, lane, 112), s.p(at - 48, lane, 100), s.p(at - 48, lane, 138)
-        beam = [head, s.p(at + 330, lane - 62), s.p(at + 330, lane + 62)]
-        s.add(f'<ellipse transform="{s.ground(at, lane)}" rx="92" ry="52" fill="{BACK}" opacity=".5"/>', legs(-27, False),
-              f'<path d="{line(beam, True)}" fill="url(#beam)"/>',
-              s.box(at - 64, lane - 22, 76, 128, 44, 24, .58), s.box(at - 20, lane - 12, 100, 26, 24, 9, .35),
-              s.box(at + 42, lane - 14, 100, 22, 28, 16, .75), s.glow_line(line([mast, tip]), tone(.6), 1.2),
-              f'<circle class="k" cx="{n(tip[0])}" cy="{n(tip[1])}" r="7" fill="{s.halo(AMBER, .95)}"/>', legs(27, True),
-              f'<circle cx="{n(head[0])}" cy="{n(head[1])}" r="9" fill="{s.halo(WHITE, .9)}"/>')
-    s.defs["beam"] = (f'<linearGradient id="beam"><stop stop-color="{CYAN}" stop-opacity=".42"/>'
-                      f'<stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></linearGradient>')
-    s.save("swarm", "Three wheel-leg robots cross rubble side by side while their bodies stay level")
 
 
 # --- search-and-rescue drone: over the city to a person, lock on, circle ------------------
