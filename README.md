@@ -31,7 +31,7 @@ Someone shares their GPS position. The drone flies to them around buildings, pic
 <br>
 <b><a href="https://github.com/Bhavarth257/Robotic-arm">Robotic arm</a></b>
 <br>
-An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of the time in simulation, or 86% with randomised physics and delays. The real arm now moves through MoveIt, and I'm working on getting the learned policy to run on it.
+An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of the time in simulation, or 86% with randomised physics and delays. The real arm now moves through MoveIt.
 <br><br>
 <sub>PyTorch · ManiSkill · MoveIt · ROS 2</sub>
 </td>
