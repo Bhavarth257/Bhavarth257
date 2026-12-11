@@ -16,9 +16,9 @@ W, H = 840, 300
 MIDDLE = (420, 152)
 COLS, ROWS = 116, 41
 TILT = .86              # how far we look down on the map
-LAYERS, LIFT = 9, 1.9   # wall height in layers, and pixels per layer
+LAYERS, LIFT = 3, 5.7   # wall height in layers, and pixels per layer; few layers keep it fast
 RANGE = 14.5            # lidar range in cells
-GROUPS = 34             # walls that rise together
+GROUPS = 18             # walls that rise together
 EXPLORE, CRUISE, LEAVE, REST = 4, 18, 2.8, .2
 OPENING = EXPLORE + 1.2    # the loop starts here, with the whole name standing
 SKY = "#7fd4ff"            # light blue, so the first name is as bright as the surname
@@ -79,15 +79,25 @@ def found_at(cell):
 
 
 def quads(cells):
-    """Join neighbouring cells of a row into one four-cornered shape."""
-    d = ""
-    for x, y in sorted(cells, key=lambda c: (c[1], c[0])):
-        if (x - 1, y) in cells:
-            continue
-        end = x
-        while (end, y) in cells:
-            end += 1
-        corners = [at(x, y), at(end, y), at(end, y + 1.04), at(x, y + 1.04)]
+    """Cover the cells with as few four-cornered pieces as possible; they overlap a hair to hide the seams."""
+    left, d = set(cells), ""
+    while left:
+        x, y = min(left, key=lambda c: (c[1], c[0]))
+        best = None
+        wide, tall = 1, 0
+        while (x + wide, y) in left:
+            wide += 1
+        while wide and (x, y + tall) in left:  # grow downwards, narrowing when a row is shorter
+            run = 0
+            while run < wide and (x + run, y + tall) in left:
+                run += 1
+            wide, tall = run, tall + 1
+            if best is None or wide * tall > best[0] * best[1]:
+                best = wide, tall
+        wide, tall = best
+        left -= {(x + a, y + b) for a in range(wide) for b in range(tall)}
+        e = .07
+        corners = [at(x - e, y - e), at(x + wide + e, y - e), at(x + wide + e, y + tall + e), at(x - e, y + tall + e)]
         d += "M" + "L".join(f"{a:.1f} {b:.1f}" for a, b in corners) + "z"
     return d
 
@@ -152,11 +162,11 @@ def main():
     order = sorted(groups)
     for k in range(LAYERS + 1):
         last = k == LAYERS
-        fill = "url(#face)" if last else tone(mix(.1, .4, (k / (LAYERS - 1)) ** 1.4))
+        fill = "url(#face)" if last else tone(mix(.15, .31, k / (LAYERS - 1)))
         uses = "".join(f'<use href="#g{g}" class="w{g}"/>' for g in order)
         if last:
-            uses += f'<g fill="#fff" stroke="none">{"".join(f"""<g class="w{g}"><use href="#g{g}" class="z{g}"/></g>""" for g in order)}</g>'
-        scene.add(f'<g transform="translate(0 {n(-k * LIFT)})" fill="{fill}" stroke="{fill}" stroke-width=".8" stroke-linejoin="round" style="--k:{k}">{turn(uses)}</g>')
+            uses += f'<g fill="#fff">{"".join(f"""<g class="w{g}"><use href="#g{g}" class="z{g}"/></g>""" for g in order)}</g>'
+        scene.add(f'<g transform="translate(0 {n(-k * LIFT)})" fill="{fill}" style="--k:{k}">{turn(uses)}</g>')
     scene.add(turn("".join(bodies)))
     scene.css.append(f"*{{animation-delay:-{OPENING}s!important}}")
     scene.save("banner", "Three robots map a dark building in 3D. Its walls rise as they pass and spell Bhavarth Kokane")
