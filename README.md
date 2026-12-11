@@ -16,7 +16,7 @@ Three wheel-leg robots search a collapsed building with no central controller. I
 <sub>ROS 2 · Gazebo · Nav2 · YOLOv8 · C++</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system"><img src="assets/drone.svg" width="100%" alt="A drone crossing a 3D city to a person and circling them"></a>
+<a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system"><img src="assets/drone.svg" width="100%" alt="A drone avoiding an unexpected crane, finding the right person among look-alikes and following them"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system">Search-and-rescue drone</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts. The rescue swarm is a small simulation of its own, with A* paths, lidar rays and shared rooms: <a href="scripts/swarm.py">swarm.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts. The rescue robots and the drone are small simulations that plan, sense and decide for themselves: <a href="scripts/swarm.py">swarm.py</a> and <a href="scripts/drone.py">drone.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>

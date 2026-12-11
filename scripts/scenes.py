@@ -7,6 +7,7 @@ import math
 import random
 
 from common import AMBER, BACK, RAMP, Scene, blend, ease, limb, line, mix, move, n, tone
+from drone import drone
 from swarm import swarm
 
 W, H = 420, 210
@@ -28,84 +29,6 @@ def track(value, stops):
 def flat_plane(s):
     """Like Scene.ground, but centred on the current position."""
     return " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-
-
-# --- search-and-rescue drone: over the city to a person, lock on, circle ------------------
-
-def drone():
-    s = Scene(W, H, 206, 112, .83, turn=.42)
-    height = 58
-    city = [(38, 18, 50, 44, 26), (112, 18, 50, 44, 46), (190, 18, 64, 36, 32), (38, 92, 50, 44, 34), (116, 92, 62, 44, 24),
-            (204, 92, 44, 68, 42), (38, 162, 50, 34, 18), (112, 164, 66, 32, 34), (372, 20, 40, 60, 40), (378, 130, 34, 62, 26),
-            (280, 14, 62, 26, 22), (270, 168, 70, 30, 14)]
-    route = [(18, 150), (20, 112), (28, 80), (46, 73), (100, 73), (180, 73), (240, 71), (268, 74), (282, 86)]
-    person, seconds, arrive, leave = (312, 108), 14, .4, .95
-
-    def at(x, y, z=0):
-        return s.p(x - 210, y - 105, z)
-
-    s.add(f'<path d="{line([at(x, y) for x, y in ((-4, -2), (426, -2), (426, 214), (-4, 214))], True)}" fill="{tone(.1)}" stroke="{tone(.3)}"/>',
-          s.grid(-214, 216, -107, 109, 21.5, .17))
-    s.css.append("@keyframes q{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}.q{animation:q 2.6s ease-out infinite}.q2{animation-delay:-1.3s}"
-                 "@keyframes o{to{transform:rotate(360deg)}}.o{animation:o .45s linear infinite}"
-                 "@keyframes k{50%{opacity:.15}}.k{animation:k 3s ease-in-out infinite}")
-    s.add(f'<g transform="{s.ground(person[0] - 210, person[1] - 105)}" fill="none" stroke="{AMBER}" stroke-width="2"><circle class="q" r="46"/><circle class="q q2" r="46"/></g>')
-    rng = random.Random(6)
-    for x, y, w, d, h in sorted(city, key=lambda b: s.depth(b[0] + b[2] / 2, b[1] + b[3] / 2)):
-        windows = ""
-        for front in (False, True):
-            for u in range(1, 5):
-                for z in range(6, h - 3, 8):
-                    if rng.random() < .5:
-                        px, py = at(x + w * u / 5, y + d, z) if front else at(x + w, y + d * u / 5, z)
-                        blink = f' class="k" style="animation-delay:-{rng.random() * 3:.1f}s"' if rng.random() < .2 else ""
-                        windows += f'<rect x="{px - 1:.1f}" y="{py - 3:.1f}" width="2" height="3" fill="{tone(rng.choice((.6, .75, .95)))}"{blink}/>'
-        s.add(s.box(x - 210, y - 105, 0, w, d, h, .24), windows)
-
-    lengths = [0]
-    for a, b in zip(route, route[1:]):
-        lengths.append(lengths[-1] + math.dist(a, b))
-
-    def along(d):
-        return tuple(track(d, [(far, p[i]) for far, p in zip(lengths, route)]) for i in (0, 1))
-
-    radius, start = math.dist(route[-1], person), math.atan2(route[-1][1] - person[1], route[-1][0] - person[0])
-    spot = at(*person)
-    flight, shadow, cone = [], [], []
-    for i in range(121):
-        t = i / 120
-        if t < arrive:
-            x, y = along(smooth(0, lengths[-1], t / arrive))
-        else:
-            a = start + min(1, (t - arrive) / (leave + .03 - arrive)) * 4 * math.pi
-            x, y = person[0] + radius * math.cos(a), person[1] + radius * math.sin(a)
-        z = height * ease(t / .11) + 2 * math.sin(t * 2 * math.pi * 6)
-        shown = f";opacity:{0 if t > leave + .03 else 1}"
-        flight.append((t, move(at(x, y, z), shown)))
-        shadow.append((t, move(at(x, y), shown)))
-        cone.append((t, limb(at(x, y, z), spot, 100) + f";opacity:{1 if arrive + .03 < t < leave else 0}"))
-    s.animate("f", flight, seconds, 60)
-    s.animate("h", shadow, seconds, 60)
-    s.animate("c", cone, seconds, 60)
-    trail = [at(*along(lengths[-1] * i / 40), height * ease(lengths[-1] * i / 40 / 60)) for i in range(41)]
-    dash = [(i / 40 * arrive, f"stroke-dashoffset:{n(1 - smooth(0, 1, i / 40))};opacity:1") for i in range(0, 41, 2)]
-    s.css.append(".t{stroke-dasharray:1}")
-    s.animate("t", dash + [(leave, "stroke-dashoffset:0;opacity:1"), (.98, "stroke-dashoffset:0;opacity:0"), (1, "stroke-dashoffset:0;opacity:0")], seconds, -3)
-    s.animate("b", [(0, "opacity:0;transform:scale(2)"), (arrive, "opacity:0;transform:scale(2);animation-timing-function:ease-out"),
-                    (arrive + .04, "opacity:1;transform:none"), (leave, "opacity:1;transform:none"),
-                    (leave + .03, "opacity:0;transform:none"), (1, "opacity:0;transform:scale(2)")], seconds, 2)
-    rotors = "".join(f'<g transform="translate({a} {b})"><circle r="8.5" fill="{CYAN}" fill-opacity=".28" stroke="{WHITE}"/>'
-                     f'<path class="o" d="M-8 0H8" stroke="{WHITE}" stroke-width="1.8"/></g>' for a in (-11, 11) for b in (-11, 11))
-    s.defs["cone"] = (f'<linearGradient id="cone"><stop stop-color="{AMBER}" stop-opacity=".6"/>'
-                      f'<stop offset="1" stop-color="{AMBER}" stop-opacity=".1"/></linearGradient>')
-    x, y = spot
-    s.add(f'<circle cx="{n(x)}" cy="{n(y - 6)}" r="26" fill="{s.halo(AMBER, .6)}"/><path class="c" d="M0 0L100 -15V15z" fill="url(#cone)"/>',
-          f'<g transform="translate({n(x)} {n(y)})" fill="{AMBER}"><circle cy="-15.5" r="2.9"/><path d="M-2.8-11.6h5.6v6.6h-.5V0H.3v-5h-.6v5h-2v-5h-.5z"/>'
-          f'<g transform="translate(0 -8)"><g class="b">{s.brackets(14, 14)}</g></g></g>',
-          f'<g class="h"><ellipse rx="13" ry="8" fill="{s.halo(CYAN, .7)}"/></g>', s.glow_line(line(trail), CYAN, 2, 'class="t" pathLength="1"'),
-          f'<g class="f"><circle r="30" fill="{s.halo(CYAN, .55)}"/><g transform="{flat_plane(s)}"><path d="M-11-11L11 11M11-11L-11 11" stroke="{WHITE}" stroke-width="3"/>{rotors}</g>'
-          f'<ellipse cy="1" rx="5" ry="3.6" fill="{BLUE}"/><ellipse cy="-1" rx="5" ry="3.6" fill="{WHITE}"/></g>')
-    s.save("drone", "A drone crosses a 3D city to a person, locks on and circles them")
 
 
 # --- robotic arm: reach, grasp, swing round, place ----------------------------------------
