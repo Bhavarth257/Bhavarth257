@@ -3,8 +3,8 @@ which spell BHAVARTH KOKANE.
 
     python scripts/banner.py
 
-A wall rises when a robot first comes within lidar range of it, and drops again when the
-robots make their last pass. The walls are stacks of flat layers, so turning every layer
+The loop opens with the whole name standing. Later the walls drop and rise again, each one
+when a robot comes within lidar range of it. The walls are stacks of flat layers, so turning every layer
 by the same small angle turns the whole map in 3D.
 """
 
@@ -19,7 +19,9 @@ TILT = .86              # how far we look down on the map
 LAYERS, LIFT = 9, 1.9   # wall height in layers, and pixels per layer
 RANGE = 14.5            # lidar range in cells
 GROUPS = 34             # walls that rise together
-EXPLORE, CRUISE, LEAVE, REST = 5.6, 12, 4.4, .4
+EXPLORE, CRUISE, LEAVE, REST = 4, 18, 2.8, .2
+OPENING = EXPLORE + 1.2    # the loop starts here, with the whole name standing
+SKY = "#7fd4ff"            # light blue, so the first name is as bright as the surname
 CYCLE = EXPLORE + CRUISE + LEAVE + REST
 LANES = (-4, 20.5, 45)
 
@@ -125,7 +127,7 @@ def main():
 
     top = " ".join(f"{v:.0f}" for v in (at(0, 0)[1], at(0, ROWS)[1])).split()
     scene.defs["face"] = (f'<linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{top[0]}" y2="{top[1]}">'
-                          f'<stop stop-color="{RAMP[1]}"/><stop offset=".55" stop-color="{RAMP[2]}"/><stop offset="1" stop-color="{RAMP[3]}"/></linearGradient>')
+                          f'<stop stop-color="{SKY}"/><stop offset=".12" stop-color="{SKY}"/><stop offset=".44" stop-color="{RAMP[2]}"/><stop offset=".66" stop-color="{RAMP[2]}"/><stop offset="1" stop-color="{RAMP[3]}"/></linearGradient>')
     d = "".join(f"M{a[0]:.0f} {a[1]:.0f}L{b[0]:.0f} {b[1]:.0f}" for a, b in
                 [(at(x, -14), at(x, 56)) for x in range(-34, 152, 6)] + [(at(-34, y), at(150, y)) for y in range(-14, 57, 7)])
     floor = f'<path d="{d}" stroke="{tone(.17)}" stroke-width=".9"/>'
@@ -156,6 +158,7 @@ def main():
             uses += f'<g fill="#fff" stroke="none">{"".join(f"""<g class="w{g}"><use href="#g{g}" class="z{g}"/></g>""" for g in order)}</g>'
         scene.add(f'<g transform="translate(0 {n(-k * LIFT)})" fill="{fill}" stroke="{fill}" stroke-width=".8" stroke-linejoin="round" style="--k:{k}">{turn(uses)}</g>')
     scene.add(turn("".join(bodies)))
+    scene.css.append(f"*{{animation-delay:-{OPENING}s!important}}")
     scene.save("banner", "Three robots map a dark building in 3D. Its walls rise as they pass and spell Bhavarth Kokane")
 
 
