@@ -1,8 +1,8 @@
 <img src="assets/banner.svg" width="100%" alt="Three robots map a dark building in 3D and raise walls that spell Bhavarth Kokane">
 
-### I build robots from the servo bus up
+### Hi, I'm Bhavarth. I build robots.
 
-C++ servo drivers, 3D path planning, person tracking, multi-robot search with no central controller, and policies trained with reinforcement learning.
+Lately that means a drone that finds people who need help, a team of robots that searches collapsed buildings, and a robotic arm that learned to pick things up. I mostly write C++ and Python, with ROS 2.
 
 <table>
 <tr>
