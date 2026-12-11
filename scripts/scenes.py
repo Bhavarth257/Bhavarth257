@@ -6,9 +6,10 @@
 import math
 import random
 
-from common import AMBER, BACK, RAMP, Scene, blend, limb, line, mix, move, n, tone
+from common import AMBER, BACK, RAMP, Scene, line, mix, move, n, tone
 from arm import arm
 from drone import drone
+from gnss import gnss
 from swarm import swarm
 
 W, H = 420, 210
@@ -17,84 +18,6 @@ BLUE, CYAN, WHITE = RAMP[1:]
 
 def smooth(a, b, t):
     return mix(a, b, t * t * (3 - 2 * t))
-
-
-def track(value, stops):
-    """Read a value off a list of (position, value) points."""
-    for (x0, y0), (x1, y1) in zip(stops, stops[1:]):
-        if value <= x1:
-            return mix(y0, y1, max(0, (value - x0) / (x1 - x0)))
-    return stops[-1][1]
-
-
-def flat_plane(s):
-    """Like Scene.ground, but centred on the current position."""
-    return " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-
-
-# --- GNSS Sentinel: raw GPS wanders off, the trusted estimate stays on the trail ----------
-
-def gnss():
-    s = Scene(W, H, 208, 126, 1, turn=.22, tilt=.68)
-    hills = [(-120, -78, 50, 34), (-30, -104, 62, 40), (70, -80, 70, 36), (165, -96, 48, 38), (-205, -40, 44, 34), (205, -28, 34, 30),
-             (-90, 92, 15, 26), (60, 96, 12, 30)]
-
-    def trail_y(x):
-        return 20 * math.sin(x / 48)
-
-    def ground(x, y):
-        return .7 * sum(h * math.exp(-((x - a) ** 2 + (y - b) ** 2) / (2 * r * r)) for a, b, h, r in hills)
-
-    for y in range(-130, 131, 9):  # ridge lines, far to near, each hiding what is behind it
-        top = [(x, ground(x, y)) for x in range(-280, 281, 9)]
-        pts = [s.p(x, y, h) for x, h in top]
-        peak = min(1, max(h for _, h in top) / 46)
-        s.add(f'<path d="{line(pts + [(pts[-1][0], 260), (pts[0][0], 260)], True)}" fill="{blend(BACK, tone(.16), peak)}" stroke="{tone(.2 + .3 * peak)}"/>')
-    count, seconds, run = 91, 13, .9
-    rng = random.Random(3)
-    share = [i / (count - 1) for i in range(count)]
-    xs = [mix(-165, 160, t) for t in share]
-    spots = [s.p(x, trail_y(x), ground(x, trail_y(x))) for x in xs]
-    drift = [track(t, [(0, 0), (.32, 0), (.66, 50), (.77, 50), (.81, 0), (1, 0)]) for t in share]
-    trust = [track(t, [(0, 1), (.36, 1), (.46, 0), (.82, 0), (.92, 1), (1, 1)]) for t in share]
-    trail = line(spots)
-    s.add(s.glow_line(trail, tone(.25), 7))
-    s.animate("v", [(t * run, move(p)) for t, p in zip(share, spots)][::2] + [(1, move(spots[-1]))], seconds, 22)
-    s.animate("m", [(t * run, f"width:{n(p[0])}px") for t, p in zip(share, spots)][::2] + [(1, f"width:{n(spots[-1][0])}px")], seconds, 22)
-    s.defs["seen"] = f'<clipPath id="seen"><rect class="m" height="{H}"/></clipPath>'
-    dots = ""
-    for i in range(1, count, 2):
-        x, y = xs[i] + rng.gauss(0, 2.4), trail_y(xs[i]) + rng.gauss(0, 2.6) + drift[i]
-        px, py = s.p(x, y, ground(x, y) + 2)
-        dots += f'<rect x="{px - 2.2:.1f}" y="{py - 2.2:.1f}" width="4.4" height="4.4" rx="1"/>'
-    s.add(f'<g clip-path="url(#seen)">{s.glow_line(trail, CYAN, 2.6)}<g fill="{AMBER}">{dots}</g></g>')
-    s.css.append("@keyframes q{from{transform:scale(.3);opacity:.9}to{transform:scale(1);opacity:0}}.q{animation:q 1.8s ease-out infinite}"
-                 "@keyframes o{50%{transform:translateY(-3px)}}.o{animation:o 4s ease-in-out infinite}")
-    # satellites and their beams; three of them are cut off while GPS cannot be trusted
-    sky = [(52, 26, True), (132, 16, False), (214, 24, True), (298, 14, True), (374, 30, False)]
-    moments = list(zip(share, spots, trust))[::3]
-    for i, (a, b, blocked) in enumerate(sky):
-        beam = []
-        for t, p, sure in moments:
-            level = sure if blocked else .35 + .65 * sure
-            beam.append((t * run, limb((a, b), (p[0], p[1] - 9), 100) + f";opacity:{n(.06 + .62 * level)}"))
-        s.animate(f"b{i}", beam + [(1, beam[-1][1])], seconds, 2)
-        s.add(f'<path class="b{i}" d="M0 0H100" stroke="{CYAN}" stroke-width="1.3"/>')
-    for i, (a, b, _) in enumerate(sky):
-        s.add(f'<g transform="translate({a} {b}) rotate({-24 + i * 12})"><g class="o" style="animation-delay:-{i * .8:.1f}s"><circle r="17" fill="{s.halo(CYAN, .5)}"/>'
-              f'<rect x="-14" y="-3.5" width="28" height="7" fill="{BLUE}" stroke="{CYAN}" stroke-width=".8"/><rect x="-4" y="-5" width="8" height="10" rx="1.5" fill="{WHITE}"/></g></g>')
-    s.animate("y", [(t * run, f"opacity:{n(v)}") for t, _, v in moments] + [(1, "opacity:1")], seconds, 2)
-    s.animate("x", [(t * run, f"opacity:{n(1 - v)}") for t, _, v in moments] + [(1, "opacity:0")], seconds, 2)
-
-    def ring(c):
-        return (f'<circle r="46" fill="{s.halo(c, .5)}"/><circle r="26" fill="none" stroke="{c}" stroke-width="3"/>'
-                f'<circle class="q" r="46" fill="none" stroke="{c}" stroke-width="2"/>')
-
-    ox, oy = s.p(0, 0)
-    wheels = "".join('<circle cx="{}" cy="{}" r="4" fill="{}" stroke="{}" stroke-width="1.2"/>'.format(*map(n, s.p(x, 9, 4)), BACK, CYAN) for x in (-8, 8))
-    s.add(f'<g class="v"><g transform="{flat_plane(s)}"><g class="y">{ring(CYAN)}</g><g class="x">{ring(AMBER)}</g></g>'
-          f'<g transform="translate({n(-ox)} {n(-oy)})">{s.box(-13, -8, 3, 26, 16, 8, .7)}{s.box(-5, -5, 11, 12, 10, 5, .95)}{wheels}</g></g>')
-    s.save("gnss", "A rover crosses 3D hills. Satellite beams fade and raw GPS drifts away, but its own estimate stays on the trail")
 
 
 # --- Parali Setu: straw bales go from the field to the plant ------------------------------

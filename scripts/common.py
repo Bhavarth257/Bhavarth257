@@ -48,6 +48,27 @@ def keyframes(name, frames):
     return f"@keyframes {name}{{" + "".join(f"{n(t * 100)}%{{{css}}}" for t, css in frames) + "}"
 
 
+def thin(frames):
+    """Drop keyframes that the browser would draw the same way anyway."""
+    number = re.compile(r"(-?\d*\.?\d+)(px|deg)?")
+    slack = {"px": .22, "deg": .35, "": .004}
+    parsed = [(t, number.sub("#", css), [(float(v), slack[u]) for v, u in number.findall(css)]) for t, css in frames]
+    keep, i = [0], 0
+    while i < len(frames) - 1:
+        j = i + 1
+        while j + 1 < len(frames):
+            (t0, shape0, v0), (t1, shape1, v1) = parsed[i], parsed[j + 1]
+            same = shape0 == shape1 and all(
+                parsed[k][1] == shape0 and all(abs(x0 + (x1 - x0) * (parsed[k][0] - t0) / (t1 - t0) - x) <= s
+                                               for (x0, s), (x1, _), (x, _) in zip(v0, v1, parsed[k][2])) for k in range(i + 1, j + 1))
+            if not same:
+                break
+            j += 1
+        keep.append(j)
+        i = j
+    return [frames[k] for k in keep]
+
+
 def move(p, extra=""):
     return f"transform:translate({n(p[0])}px,{n(p[1])}px){extra}"
 

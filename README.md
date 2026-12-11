@@ -36,7 +36,7 @@ An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of
 <sub>PyTorch · ManiSkill · MoveIt · ROS 2</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/gnss-sentinel"><img src="assets/gnss.svg" width="100%" alt="Raw GPS drifting off a trail while the rover's own estimate stays on it"></a>
+<a href="https://github.com/Bhavarth257/gnss-sentinel"><img src="assets/gnss.svg" width="100%" alt="A rover driving a lap through hills and a town, steering by wheels and IMU whenever GPS jumps or drifts"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/gnss-sentinel">GNSS Sentinel</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts. Three scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a> and <a href="scripts/arm.py">arm.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts. Four scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a> and <a href="scripts/gnss.py">gnss.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
