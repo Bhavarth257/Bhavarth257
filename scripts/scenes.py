@@ -6,7 +6,8 @@
 import math
 import random
 
-from common import AMBER, BACK, RAMP, Scene, blend, ease, limb, line, mix, move, n, tone
+from common import AMBER, BACK, RAMP, Scene, blend, limb, line, mix, move, n, tone
+from arm import arm
 from drone import drone
 from swarm import swarm
 
@@ -29,85 +30,6 @@ def track(value, stops):
 def flat_plane(s):
     """Like Scene.ground, but centred on the current position."""
     return " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-
-
-# --- robotic arm: reach, grasp, swing round, place ----------------------------------------
-
-def arm():
-    s = Scene(W, H, 206, 128, 1.12, turn=.3)
-    shoulder, l1, l2, hand = 34, 74, 70, 30
-    cube, seconds = 20, 10
-    pick, place = (104, math.radians(-8)), (104, math.radians(152))  # reach and pan angle
-    low, high = cube / 2 + 1, 54
-
-    def pose(reach, pan, z):
-        """Screen positions of elbow, wrist, gripper tip and the table below it."""
-        up = z + hand - shoulder
-        d = math.hypot(reach, up)
-        a = math.atan2(up, reach) + math.acos((l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d))
-
-        def spot(r, h):
-            return s.p(r * math.cos(pan), r * math.sin(pan), h)
-        return spot(l1 * math.cos(a), shoulder + l1 * math.sin(a)), spot(reach, z + hand), spot(reach, z), spot(reach, 0)
-
-    legs = [  # from, height, to, height, frames, jaw open, who has the cube
-        (pick, high, pick, low, 12, 1, "a"), (pick, low, pick, low, 4, 0, "a"), (pick, low, pick, high, 12, 0, "held"),
-        (pick, high, place, high, 30, 0, "held"), (place, high, place, low, 12, 0, "held"), (place, low, place, low, 4, 1, "b"),
-        (place, low, place, high, 12, 1, "b"), (place, high, pick, high, 30, 1, "b")]
-    poses = []
-    for a, z0, b, z1, k, jaw, holder in legs:
-        for i in range(k):
-            t = ease(i / (k - 1))
-            poses.append((mix(a[0], b[0], t), mix(a[1], b[1], t), mix(z0, z1, t), jaw, holder))
-    count = len(poses) - 1
-    rest = {key: s.p(r * math.cos(p), r * math.sin(p), cube / 2) for key, (r, p) in (("a", pick), ("b", place))}
-    root = s.p(0, 0, shoulder)
-    frames = {k: [] for k in "ufewhlrc"}
-    for i, (reach, pan, z, jaw, holder) in enumerate(poses):
-        t = i / count
-        elbow, wrist, tip, below = pose(reach, pan, z)
-        frames["u"].append((t, limb(root, elbow, 70)))
-        frames["f"].append((t, limb(elbow, wrist, 70)))
-        frames["e"].append((t, move(elbow)))
-        frames["w"].append((t, move(wrist)))
-        frames["h"].append((t, move(below)))
-        frames["l"].append((t, f"transform:translateX({n(-11.5 - 5 * jaw)}px)"))
-        frames["r"].append((t, f"transform:translateX({n(11.5 + 5 * jaw)}px)"))
-        # the next cube appears while the arm swings back
-        where = tip if holder == "held" else rest["a"] if i > count - 11 else rest[holder]
-        frames["c"].append((t, move(where, f";opacity:{0 if count - 16 < i <= count - 6 else 1}")))
-    for name, f in frames.items():
-        s.animate(name, f, seconds, 36)
-    s.css.append("@keyframes q{50%{opacity:.35}}.q{animation:q 2.4s ease-in-out infinite}")
-    s.add(s.grid(-260, 260, -150, 150, 20, .14), s.box(-170, -62, -14, 340, 130, 14, .2), s.grid(-170, 170, -62, 68, 20, .27))
-    zx, zy = place[0] * math.cos(place[1]), place[0] * math.sin(place[1])
-    s.add(f'<g class="q" transform="{s.ground(zx, zy)}"><circle r="46" fill="{s.halo(AMBER, .5)}"/>'
-          f'<rect x="-18" y="-18" width="36" height="36" rx="3" fill="{AMBER}" fill-opacity=".18" stroke="{AMBER}" stroke-width="2.2"/></g>')
-    # the overhead camera and what it sees
-    px, py = pick[0] * math.cos(pick[1]), pick[0] * math.sin(pick[1])
-    eye = s.p(px, py - 30, 112)
-    s.defs["eye"] = (f'<linearGradient id="eye" x2="0" y2="1"><stop stop-color="{CYAN}" stop-opacity=".4"/>'
-                     f'<stop offset="1" stop-color="{CYAN}" stop-opacity=".03"/></linearGradient>')
-    view = [s.p(px + dx, py + dy) for dx, dy in ((-40, 26), (40, 26), (40, -34))]
-    s.add(f'<path d="{line([eye] + view, True)}" fill="url(#eye)"/><path d="M{n(eye[0])} {n(eye[1])}V-5" stroke="{tone(.45)}" stroke-width="3"/>',
-          s.box(px - 13, py - 40, 110, 26, 20, 12, .6), f'<g class="h"><ellipse rx="24" ry="15" fill="{BACK}" opacity=".55"/></g>')
-    ox, oy = s.p(0, 0)
-    s.add(f'<g class="c"><circle r="27" fill="{s.halo(AMBER, .45)}"/><g transform="translate({n(-ox)} {n(-oy)})">'
-          f'{s.box(-cube / 2, -cube / 2, -cube / 2, cube, cube, cube, colour=AMBER)}</g></g>', s.box(-24, -24, 0, 48, 48, 8, .36))
-    for z in range(8, shoulder, 2):  # the turntable, as a stack of discs
-        s.add(f'<circle transform="{s.ground(0, 0, z)}" r="{17 if z < 28 else 15}" fill="{tone(.2 + z / 90)}"/>')
-    s.defs["tube"] = (f'<linearGradient id="tube" x2="0" y2="1"><stop stop-color="{tone(.85)}"/><stop offset=".45" stop-color="{tone(.55)}"/>'
-                      f'<stop offset="1" stop-color="{tone(.3)}"/></linearGradient>')
-
-    def joint(r):
-        return f'<circle r="{r}" fill="{tone(.42)}" stroke="{tone(.8)}" stroke-width="1.4"/><circle r="{n(r * .42)}" fill="{WHITE}"/>'
-
-    s.add('<g class="u"><rect y="-9" width="70" height="18" fill="url(#tube)"/></g>', f'<g transform="translate({n(root[0])} {n(root[1])})">{joint(13)}</g>',
-          '<g class="f"><rect y="-7" width="70" height="14" fill="url(#tube)"/></g>', f'<g class="e">{joint(11)}</g>',
-          f'<g class="w"><rect x="-6" width="12" height="11" fill="{tone(.5)}"/><rect x="-19" y="8" width="38" height="6" rx="2" fill="{tone(.8)}"/>'
-          f'<g class="l"><rect x="-4.5" y="12" width="4.5" height="19" rx="1" fill="{WHITE}"/></g>'
-          f'<g class="r"><rect y="12" width="4.5" height="19" rx="1" fill="{WHITE}"/></g>{joint(8)}</g>')
-    s.save("arm", "A 3D robotic arm picks up a glowing cube, swings round and places it on its target")
 
 
 # --- GNSS Sentinel: raw GPS wanders off, the trusted estimate stays on the trail ----------

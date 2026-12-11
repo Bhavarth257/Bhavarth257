@@ -27,7 +27,7 @@ Someone shares their GPS position. The drone flies to them around buildings, pic
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Robotic-arm"><img src="assets/arm.svg" width="100%" alt="A robotic arm picking up a cube and placing it on its target"></a>
+<a href="https://github.com/Bhavarth257/Robotic-arm"><img src="assets/arm.svg" width="100%" alt="Two robotic arms passing cubes to each other in mid-air and stacking them into a tower"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Robotic-arm">Robotic arm</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts. The rescue robots and the drone are small simulations that plan, sense and decide for themselves: <a href="scripts/swarm.py">swarm.py</a> and <a href="scripts/drone.py">drone.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts. Three scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a> and <a href="scripts/arm.py">arm.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
