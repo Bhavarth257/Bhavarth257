@@ -1,31 +1,29 @@
-"""The banner: three robots drive through the dark and raise the walls of a 3D map,
-which spell BHAVARTH KOKANE.
+"""The banner: three robots map a building whose walls spell BHAVARTH KOKANE.
 
     python scripts/banner.py
 
-The loop opens with the whole name standing. Later the walls drop and rise again, each one
-when a robot comes within lidar range of it. The walls are stacks of flat layers, so turning every layer
-by the same small angle turns the whole map in 3D.
+The robots drive fixed loops. At every time step each one casts lidar rays into the
+grid, and every cell appears in the SVG at the moment a ray first reached it. Beside the
+surname someone is waving for help; once they are fully seen, a green lock closes on them.
 """
 
 import math
 
-from common import YELLOW, BACK, RAMP, Scene, ease, keyframes, mix, n, tone
+import numpy as np
 
-W, H = 840, 300
-MIDDLE = (420, 152)
-COLS, ROWS = 116, 41
-TILT = .86              # how far we look down on the map
-LAYERS, LIFT = 3, 5.7   # wall height in layers, and pixels per layer; few layers keep it fast
-RANGE = 14.5            # lidar range in cells
-GROUPS = 18             # walls that rise together
-EXPLORE, CRUISE, LEAVE, REST = 4, 18, 2.8, .2
-OPENING = EXPLORE + 1.2    # the loop starts here, with the whole name standing
-SKY = "#7fd4ff"            # light blue, so the first name is as bright as the surname
-CYCLE = EXPLORE + CRUISE + LEAVE + REST
-LANES = (-4, 20.5, 45)
+from common import THEMES, keyframes, n, save
 
-GLYPHS = {  # 11 x 17 cells as boxes (x0, y0, x1, y1)
+CELL = 6
+W, H = 140, 56
+LIDAR_RANGE = 17        # cells
+RAYS = 420
+WALL_DEPTH = 3          # a ray marks this many cells of the wall it hits
+SPEED = 16              # cells per second while exploring
+PATROL_SLOWDOWN = 3.2   # later laps are calmer
+STEP = 0.12             # seconds between scans
+ROBOT_RADIUS = 1.2
+
+GLYPHS = {  # 11 x 17 cells, drawn as polygons or boxes (x0, y0, x1, y1)
     "B": [(0, 0, 3, 17), (3, 0, 9, 3), (3, 7, 9, 10), (3, 14, 9, 17), (8, 1, 11, 8), (8, 9, 11, 16)],
     "H": [(0, 0, 3, 17), (8, 0, 11, 17), (3, 7, 8, 10)],
     "A": [(0, 2, 3, 17), (8, 2, 11, 17), (2, 0, 9, 3), (3, 9, 8, 12)],
@@ -40,136 +38,183 @@ GLYPHS = {  # 11 x 17 cells as boxes (x0, y0, x1, y1)
           (3, 14, 8, 17)],
 }
 
+PERSON = [(5, 0, 8, 4), (4, 5, 9, 11), (0, 0, 2, 6), (1, 5, 4, 7), (9, 5, 12, 7), (11, 6, 13, 11),
+          (4, 11, 6, 17), (7, 11, 9, 17)]  # one arm up, one down
+PERSON_AT = (109, 31)
 
-def at(x, y):
-    """Screen position of a floor cell, with a little perspective."""
-    px, py = (x - COLS / 2) * 6.25, (y - ROWS / 2) * 6.7
-    s = 1000 / (1000 - py * math.cos(TILT))
-    return MIDDLE[0] + px * s, MIDDLE[1] + py * math.sin(TILT) * s
-
-
-def robot(lane, share):
-    """Robots cross the map in alternating directions."""
-    return (mix(124, -8, share) if lane == 1 else mix(-8, 124, share)), LANES[lane]
+LOOPS = {  # waypoints in cells; each robot drives its loop for ever, in its own lane
+    "r1": [(40, 26.7), (8, 26.7), (8, 6), (70, 6), (70, 26.7)],
+    "r2": [(10, 50), (100, 50), (100, 29.3), (25, 29.3), (25, 50)],
+    "r3": [(125, 50), (125, 26.7), (132, 26.7), (132, 6), (85, 6), (85, 26.7), (106, 26.7), (106, 50)],
+}
 
 
-def share(t):
-    """How far along their lanes the robots are at time t."""
-    if t < EXPLORE:
-        return ease(t / EXPLORE)
-    if t < EXPLORE + CRUISE:  # there and back while the name is up
-        return .5 + .5 * math.cos((t - EXPLORE) / CRUISE * 2 * math.pi)
-    return 1 - ease((t - EXPLORE - CRUISE) / LEAVE)
-
-
-def build_cells():
-    cells = set()
-    for word, left, top in (("BHAVARTH", 0, 0), ("KOKANE", 15, 24)):
+def build_world():
+    wall = np.zeros((H, W), bool)
+    wall[3:53, 3:137] = True
+    wall[4:52, 4:136] = False
+    letters = np.zeros_like(wall)
+    for word, top in (("BHAVARTH", 8), ("KOKANE", 31)):
         for i, char in enumerate(word):
+            left = 12 + 15 * i
             for x0, y0, x1, y1 in GLYPHS[char]:
-                cells |= {(left + 15 * i + x, top + y) for x in range(x0, x1) for y in range(y0, y1)}
-    return cells
+                letters[top + y0:top + y1, left + x0:left + x1] = True
+    person = np.zeros_like(wall)
+    for x0, y0, x1, y1 in PERSON:
+        person[PERSON_AT[1] + y0:PERSON_AT[1] + y1, PERSON_AT[0] + x0:PERSON_AT[0] + x1] = True
+    return wall | letters | person, letters | person, person
 
 
-def found_at(cell):
-    for step in range(101):
-        if any(math.hypot(x - cell[0], y - cell[1]) < RANGE for x, y in (robot(i, step / 100) for i in range(3))):
-            return step / 100
-    raise ValueError(f"no robot ever sees {cell}")
+def smooth_loop(points):
+    """Round the corners, then space the points evenly along the loop."""
+    p = np.array(points, float)
+    rounded = []
+    for i, corner in enumerate(p):
+        for other, order in ((p[i - 1], 1), (p[(i + 1) % len(p)], -1)):
+            gap = other - corner
+            length = np.hypot(*gap)
+            rounded.append((corner + gap / length * min(4, length / 2), order, i))
+    dense = []
+    for i, corner in enumerate(p):
+        start, end = rounded[2 * i][0], rounded[2 * i + 1][0]
+        for t in np.linspace(0, 1, 9):
+            dense.append((1 - t) ** 2 * start + 2 * t * (1 - t) * corner + t ** 2 * end)
+    dense = np.array(dense + dense[:1])
+    along = np.r_[0, np.cumsum(np.hypot(*np.diff(dense, axis=0).T))]
+    count = int(along[-1] / 1.5)
+    even = np.linspace(0, along[-1], count + 1)
+    return np.c_[np.interp(even, along, dense[:, 0]), np.interp(even, along, dense[:, 1])], along[-1]
 
 
-def quads(cells):
-    """Cover the cells with as few four-cornered pieces as possible; they overlap a hair to hide the seams."""
-    left, d = set(cells), ""
-    while left:
-        x, y = min(left, key=lambda c: (c[1], c[0]))
-        best = None
-        wide, tall = 1, 0
-        while (x + wide, y) in left:
-            wide += 1
-        while wide and (x, y + tall) in left:  # grow downwards, narrowing when a row is shorter
-            run = 0
-            while run < wide and (x + run, y + tall) in left:
-                run += 1
-            wide, tall = run, tall + 1
-            if best is None or wide * tall > best[0] * best[1]:
-                best = wide, tall
-        wide, tall = best
-        left -= {(x + a, y + b) for a in range(wide) for b in range(tall)}
-        e = .07
-        corners = [at(x - e, y - e), at(x + wide + e, y - e), at(x + wide + e, y + tall + e), at(x - e, y + tall + e)]
-        d += "M" + "L".join(f"{a:.1f} {b:.1f}" for a, b in corners) + "z"
-    return d
+def explore(wall, loops):
+    """Time at which each cell is first seen; infinity if it never is."""
+    seen = np.full(wall.shape, np.inf)
+    longest = max(length for _, length in loops.values()) / SPEED
+    angles = np.linspace(0, 2 * math.pi, RAYS, endpoint=False)
+    for t in np.arange(0, longest, STEP):
+        for path, length in loops.values():
+            at = (t * SPEED / length) % 1 * (len(path) - 1)
+            i = int(at)
+            x, y = path[i] + (path[i + 1] - path[i]) * (at - i)
+            for a in angles + t:
+                dx, dy, inside = math.cos(a), math.sin(a), 0
+                for r in np.arange(0, LIDAR_RANGE, 0.5):
+                    cx, cy = int(x + dx * r), int(y + dy * r)
+                    if not (0 <= cx < W and 0 <= cy < H):
+                        break
+                    if wall[cy, cx]:
+                        inside += 0.5
+                    elif inside:
+                        break
+                    if inside > WALL_DEPTH:
+                        break
+                    # the map fills outwards a little after the robot arrives
+                    seen[cy, cx] = min(seen[cy, cx], t + r * 0.012)
+    return seen
+
+
+def cells_path(mask):
+    """Merge each row's neighbouring cells into one rectangle."""
+    d = []
+    for y, row in enumerate(mask):
+        edges = np.flatnonzero(np.diff(np.r_[0, row.astype(int), 0]))
+        for x0, x1 in zip(edges[::2], edges[1::2]):
+            d.append(f"M{x0 * CELL} {y * CELL}h{(x1 - x0) * CELL}v{CELL}h-{(x1 - x0) * CELL}z")
+    return "".join(d)
+
+
+def drive_frames(path):
+    frames, heading = [], None
+    for i in range(0, len(path), 2):
+        i = min(i, len(path) - 1)
+        step = path[(i + 1) % (len(path) - 1)] - path[i % (len(path) - 1)]
+        angle = math.degrees(math.atan2(step[1], step[0]))
+        if heading is not None:  # never spin the long way round
+            angle = heading + (angle - heading + 180) % 360 - 180
+        heading = angle
+        frames.append((i / (len(path) - 1),
+                       f"transform:translate({n(path[i][0] * CELL)}px,{n(path[i][1] * CELL)}px) rotate({n(angle)}deg)"))
+    if frames[-1][0] < 1:
+        x, y = path[-1] * CELL
+        frames.append((1, f"transform:translate({n(x)}px,{n(y)}px) rotate({n(heading)}deg)"))
+    return frames
+
+
+def robot(name, colour, theme):
+    wheels = "".join(f'<rect x="{x}" y="{y}" width="6" height="3" rx="1" fill="{theme["wall"]}"/>'
+                     for x in (-7, 1) for y in (-8, 5))
+    return (f'<g class="{name}"><circle r="46" fill="url(#g{name})"/>{wheels}'
+            f'<rect x="-8" y="-5.5" width="16" height="11" rx="3" fill="{colour}"/>'
+            f'<circle cx="3" r="2.6" fill="{theme["free"]}"/></g>')
+
+
+def lock(time, theme, css):
+    """Brackets that close on the person, and a ring that keeps pulsing."""
+    css.append(f"@keyframes l{{from{{opacity:0;transform:scale(1.5)}}}}.l{{animation:l .45s ease-out {n(time)}s backwards}}"
+               f"@keyframes q{{from{{opacity:.8;transform:scale(.5)}}to{{opacity:0;transform:scale(1.5)}}}}"
+               f".q{{opacity:0;animation:q 2.4s ease-out {n(time)}s infinite}}")
+    x, y = (PERSON_AT[0] + 6.5) * CELL, (PERSON_AT[1] + 8.5) * CELL
+    w, h, arm = 46, 59, 14
+    corners = "".join(f"M{sx * w} {sy * (h - arm)}V{sy * h}H{sx * (w - arm)}" for sx in (-1, 1) for sy in (-1, 1))
+    return (f'<g transform="translate({n(x)} {n(y)})"><circle class="q" r="46" fill="none" stroke="{theme["r1"]}" stroke-width="2"/>'
+            f'<path class="l" d="{corners}" fill="none" stroke="{theme["good"]}" stroke-width="4"/></g>')
 
 
 def main():
-    scene = Scene(W, H, *MIDDLE)
-    cells = build_cells()
-    groups = {}
-    for cell in cells:
-        groups.setdefault(round(found_at(cell) * GROUPS), set()).add(cell)
-    times = [i * CYCLE / 1200 for i in range(1201)]
-    for g, members in groups.items():
-        seen = g / GROUPS
-        rise = next(t for t in times if share(t) >= seen)
-        fall = next(t for t in times if t >= EXPLORE + CRUISE and share(t) <= seen)
-        low = f"transform:translateY(calc(var(--k)*{LIFT}px))"
-        f = lambda t: t / CYCLE
-        rise, fall = max(rise, .02), min(fall, CYCLE - .6)
-        scene.css.append(keyframes(f"w{g}", [
-            (0, f"opacity:0;{low}"), (f(rise), f"opacity:0;{low};animation-timing-function:cubic-bezier(.2,.7,.3,1)"),
-            (f(rise + .05), f"opacity:1;{low};animation-timing-function:cubic-bezier(.2,.7,.3,1)"),
-            (f(rise + .45), f"opacity:1;transform:translateY(calc(var(--k)*-.35px));animation-timing-function:ease-in-out"),
-            (f(rise + .8), "opacity:1;transform:none"), (f(fall), "opacity:1;transform:none;animation-timing-function:ease-in"),
-            (f(fall + .5), f"opacity:0;{low}"), (1, f"opacity:0;{low}")]) + f".w{g}{{animation:w{g} {CYCLE}s linear infinite}}")
-        scene.css.append(keyframes(f"z{g}", [
-            (0, "opacity:0"), (f(rise), "opacity:0"), (f(rise + .06), "opacity:1;animation-timing-function:ease-out"),
-            (f(rise + 1.5), "opacity:0"), (1, "opacity:0")]) + f".z{g}{{opacity:0;animation:z{g} {CYCLE}s linear infinite}}")
-        scene.defs[f"g{g}"] = f'<path id="g{g}" d="{quads(members)}"/>'
+    wall, letters, person = build_world()
+    loops = {name: smooth_loop(points) for name, points in LOOPS.items()}
+    for name, (path, length) in loops.items():
+        ys, xs = np.nonzero(wall)
+        gap = min(np.hypot(xs + 0.5 - x, ys + 0.5 - y).min() for x, y in path) - 0.5
+        print(f"{name}: lap {length / SPEED:.1f} s, closest wall {gap:.1f} cells")
+        assert gap > ROBOT_RADIUS, f"{name} drives through a wall"
+    seen = explore(wall, loops)
+    hidden = letters & np.isinf(seen)
+    print(f"letters seen by lidar: {100 * (1 - hidden.sum() / letters.sum()):.1f} %, "
+          f"last one at {seen[letters & ~hidden].max():.1f} s")
+    ys, xs = np.nonzero(letters & ~hidden)
+    for y, x in zip(*np.nonzero(hidden)):  # deep corners of a letter follow their neighbour
+        near = np.hypot(ys - y, xs - x).argmin()
+        seen[y, x] = seen[ys[near], xs[near]]
+    # the floor a person shadows is clear once they have been seen from all sides
+    left, top = PERSON_AT
+    around = seen[top - 1:top + 18, left - 1:left + 14]
+    around[np.isinf(around)] = seen[person].max()
+    print(f"person found at {seen[person].max():.1f} s")
 
-    flat = math.sin(TILT)
-    sway = []
-    for i in range(33):
-        a = .085 * math.sin(i / 32 * 2 * math.pi)
-        sway.append((i / 32, f"transform:matrix({math.cos(a):.4f},{math.sin(a) * flat:.4f},{-math.sin(a) / flat:.4f},{math.cos(a):.4f},0,0)"))
-    scene.animate("y", sway, CYCLE)
-    turn = lambda inner: (f'<g transform="translate({MIDDLE[0]} {MIDDLE[1]})"><g class="y"><g transform="translate(-{MIDDLE[0]} -{MIDDLE[1]})">{inner}</g></g></g>')
-
-    top = " ".join(f"{v:.0f}" for v in (at(0, 0)[1], at(0, ROWS)[1])).split()
-    scene.defs["face"] = (f'<linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{top[0]}" y2="{top[1]}">'
-                          f'<stop stop-color="{SKY}"/><stop offset=".12" stop-color="{SKY}"/><stop offset=".44" stop-color="{RAMP[2]}"/><stop offset=".66" stop-color="{RAMP[2]}"/><stop offset="1" stop-color="{RAMP[3]}"/></linearGradient>')
-    d = "".join(f"M{a[0]:.0f} {a[1]:.0f}L{b[0]:.0f} {b[1]:.0f}" for a, b in
-                [(at(x, -14), at(x, 56)) for x in range(-34, 152, 6)] + [(at(-34, y), at(150, y)) for y in range(-14, 57, 7)])
-    floor = f'<path d="{d}" stroke="{tone(.17)}" stroke-width=".9"/>'
-
-    # robots: floor light below the walls, bodies on top of everything
-    scene.css.append("@keyframes s{to{transform:rotate(360deg)}}.s{animation:s 2.6s linear infinite}")
-    pools, bodies = [], []
-    for lane in range(3):
-        frames = []
-        for i in range(81):
-            x, y = at(*robot(lane, share(i / 80 * CYCLE)))
-            frames.append((i / 80, f"transform:translate({n(x)}px,{n(y)}px)"))
-        scene.animate(f"r{lane}", frames, CYCLE, still=40)
-        pools.append(f'<g class="r{lane}"><g transform="scale(1 {flat:.2f})"><circle r="112" fill="{scene.halo(RAMP[2], .5)}"/>'
-                     f'<g class="s"><path d="M0 0L92 -20A94 94 0 0 1 92 20z" fill="{RAMP[2]}" opacity=".16"/><path d="M0 0H94" stroke="{RAMP[3]}" stroke-width="1.6" opacity=".7"/></g>'
-                     f'<circle r="94" fill="none" stroke="{RAMP[2]}" stroke-opacity=".22"/></g></g>')
-        hull = "".join(f'<rect x="-11" y="{n(-6 - k * 1.5)}" width="22" height="12" rx="3.5" fill="{colour}"/>'
-                       for k, colour in enumerate((BACK, "#6b5600", "#b39300", YELLOW)))
-        bodies.append(f'<g class="r{lane}"><circle r="30" fill="{scene.halo(YELLOW, .55)}"/>{hull}'
-                      f'<ellipse cy="-6" rx="4.2" ry="3.2" fill="{BACK}"/><ellipse cy="-8" rx="4.2" ry="3.2" fill="{RAMP[3]}"/></g>')
-    scene.add(turn(floor + "".join(pools)))
-    order = sorted(groups)
-    for k in range(LAYERS + 1):
-        last = k == LAYERS
-        fill = "url(#face)" if last else tone(mix(.15, .31, k / (LAYERS - 1)))
-        uses = "".join(f'<use href="#g{g}" class="w{g}"/>' for g in order)
-        if last:
-            uses += f'<g fill="#fff">{"".join(f"""<g class="w{g}"><use href="#g{g}" class="z{g}"/></g>""" for g in order)}</g>'
-        scene.add(f'<g transform="translate(0 {n(-k * LIFT)})" fill="{fill}" style="--k:{k}">{turn(uses)}</g>')
-    scene.add(turn("".join(bodies)))
-    scene.css.append(f"*{{animation-delay:-{OPENING}s!important}}")
-    scene.save("banner", "Three robots map a dark building in 3D. Its walls rise as they pass and spell Bhavarth Kokane")
+    for mode, theme in THEMES.items():
+        css = [".c{animation:s .35s ease-out backwards}@keyframes s{from{opacity:0}}"]
+        body = [f'<defs><clipPath id="k"><rect width="{W * CELL}" height="{H * CELL}" rx="8"/></clipPath>']
+        for name in loops:
+            body.append(f'<radialGradient id="g{name}"><stop offset="0" stop-color="{theme[name]}" stop-opacity=".42"/>'
+                        f'<stop offset="1" stop-color="{theme[name]}" stop-opacity="0"/></radialGradient>')
+        body.append(f'</defs><g clip-path="url(#k)"><rect width="{W * CELL}" height="{H * CELL}" fill="{theme["unknown"]}"/>')
+        free, solid, found = [], [], []
+        for k in range(int(seen[np.isfinite(seen)].max() / STEP) + 1):
+            now = (seen >= k * STEP) & (seen < (k + 1) * STEP)
+            for out, mask in ((free, now & ~wall), (solid, now & wall & ~person), (found, now & person)):
+                if mask.any():
+                    out.append(f'<path class="c" style="animation-delay:{n(k * STEP)}s" d="{cells_path(mask)}"/>')
+        trails, robots = [], []
+        for name, (path, length) in loops.items():
+            lap = length / SPEED
+            css.append(keyframes(f"d{name}", drive_frames(path)))
+            x, y = path[0] * CELL
+            css.append(f".{name}{{transform:translate({n(x)}px,{n(y)}px);animation:d{name} {n(lap)}s linear,"
+                       f"d{name} {n(lap * PATROL_SLOWDOWN)}s linear {n(lap)}s infinite}}"
+                       f".t{name}{{stroke-dasharray:1;animation:t {n(lap)}s linear backwards}}")
+            d = "M" + "L".join(f"{n(x * CELL)} {n(y * CELL)}" for x, y in path)
+            trails.append(f'<path class="t{name}" pathLength="1" d="{d}" stroke="{theme[name]}"/>')
+            robots.append(robot(name, theme[name], theme))
+        css.append("@keyframes t{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
+        body.append(f'<g shape-rendering="crispEdges" fill="{theme["free"]}">{"".join(free)}</g>')
+        body.append(f'<g fill="none" stroke-width="1.5" opacity=".6">{"".join(trails)}</g>')
+        body.append(f'<g shape-rendering="crispEdges" fill="{theme["wall"]}">{"".join(solid)}</g>'
+                    f'<g shape-rendering="crispEdges" fill="{theme["r1"]}">{"".join(found)}</g>'
+                    f'{lock(seen[person].max() + .3, theme, css)}{"".join(robots)}</g>')
+        save("banner", mode, W * CELL, H * CELL,
+             "Three robots explore a building and map its walls, which spell Bhavarth Kokane",
+             "".join(css), "".join(body))
 
 
 if __name__ == "__main__":

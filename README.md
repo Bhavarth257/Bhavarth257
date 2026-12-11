@@ -1,4 +1,7 @@
-<img src="assets/banner.svg" width="100%" alt="Three robots map a dark building in 3D and raise walls that spell Bhavarth Kokane">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" width="100%" alt="Three robots map a building whose walls spell Bhavarth Kokane, and find a person waving for help">
+</picture>
 
 ### Hi, I'm Bhavarth. I build robots.
 
@@ -7,7 +10,7 @@ Lately that means a drone that finds people who need help, a team of robots that
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Autonomous_swarm_bots"><img src="assets/swarm.svg" width="100%" alt="Three robots searching a collapsed building together, mapping it and finding victims"></a>
+<a href="https://github.com/Bhavarth257/Autonomous_swarm_bots"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/swarm-dark.svg"><img src="assets/swarm-light.svg" width="100%" alt="A wheel-leg robot rolling over debris while its body stays level"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Autonomous_swarm_bots">Rescue swarm</a></b>
 <br>
@@ -16,7 +19,7 @@ Three wheel-leg robots search a collapsed building with no central controller. I
 <sub>ROS 2 · Gazebo · Nav2 · YOLOv8 · C++</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system"><img src="assets/drone.svg" width="100%" alt="A drone avoiding an unexpected crane, finding the right person among look-alikes and following them"></a>
+<a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/drone-dark.svg"><img src="assets/drone-light.svg" width="100%" alt="A drone flying around buildings to a person and circling them"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system">Search-and-rescue drone</a></b>
 <br>
@@ -27,16 +30,16 @@ Someone shares their GPS position. The drone flies to them around buildings, pic
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/Robotic-arm"><img src="assets/arm.svg" width="100%" alt="Two robotic arms passing cubes to each other in mid-air and stacking them into a tower"></a>
+<a href="https://github.com/Bhavarth257/Robotic-arm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/arm-dark.svg"><img src="assets/arm-light.svg" width="100%" alt="A robotic arm picking up a cube and placing it on a target"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/Robotic-arm">Robotic arm</a></b>
 <br>
-An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of the time in simulation, or 86% with randomised physics and delays. The real arm now moves through MoveIt. Next up: two arms handing objects to each other, as in the animation.
+An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of the time in simulation, or 86% with randomised physics and delays. The real arm now moves through MoveIt. Next up: two arms handing objects to each other.
 <br><br>
 <sub>PyTorch · ManiSkill · MoveIt · ROS 2</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/gnss-sentinel"><img src="assets/gnss.svg" width="100%" alt="A rover driving a lap through hills and a town, steering by wheels and IMU whenever GPS jumps or drifts"></a>
+<a href="https://github.com/Bhavarth257/gnss-sentinel"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/gnss-dark.svg"><img src="assets/gnss-light.svg" width="100%" alt="Raw GPS drifting off a trail while the trusted estimate stays on it"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/gnss-sentinel">GNSS Sentinel</a></b>
 <br>
@@ -47,7 +50,7 @@ Scores how much a rover should trust its GPS, from 0 to 1, and leans on wheels a
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/haybales_ecommerce"><img src="assets/parali.svg" width="100%" alt="Farmers selling straw through offers while trucks clear the fields before sowing, and one unlisted field burning"></a>
+<a href="https://github.com/Bhavarth257/haybales_ecommerce"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/parali-dark.svg"><img src="assets/parali-light.svg" width="100%" alt="A truck carrying straw bales from a field to a plant"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/haybales_ecommerce">Parali Setu</a></b>
 <br>
@@ -56,7 +59,7 @@ A marketplace where farmers sell crop stubble instead of burning it, and transpo
 <sub>TypeScript · Next.js · AWS CDK · DynamoDB · Bedrock</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/movie_agent"><img src="assets/seats.svg" width="100%" alt="A request matched to the right show, with every block of seats ranked in 3D and the best one picked"></a>
+<a href="https://github.com/Bhavarth257/movie_agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/seats-dark.svg"><img src="assets/seats-light.svg" width="100%" alt="A seat map where every block of three seats is checked and the best one picked"></picture></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/movie_agent">movie_agent</a></b>
 <br>
@@ -67,4 +70,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts, and every project scene is a small simulation: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a>, <a href="scripts/parali.py">parali.py</a> and <a href="scripts/seats.py">seats.py</a>. The banner is in <a href="scripts/banner.py">banner.py</a>.</sub>
+<sub>The banner is a small simulation. Each robot casts lidar rays into a grid, and a cell appears when the first ray reaches it. The code is in <a href="scripts/banner.py">scripts/banner.py</a>.</sub>
