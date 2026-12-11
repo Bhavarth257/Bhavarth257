@@ -11,7 +11,7 @@ import math
 
 from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, thin, tone
 
-BLUE, CYAN, WHITE = RAMP[1:]
+BLUE, GREEN, WHITE = RAMP[1:]
 W, H = 420, 210
 SHOULDER, UPPER, FORE, TOOL = 26, 66, 60, 25   # joint height, link lengths, wrist centre to fingertips
 CUBE, OPEN = 17, 6                             # cube size, extra gap of an open gripper on each side
@@ -230,8 +230,8 @@ def arm():
     s.add(s.grid(-300, 300, -180, 180, 20, .12), s.box(-146, -52, -14, 292, 142, 14, .17), s.grid(-146, 146, -52, 90, 14.6, .23))
     area = [s.p(x, y) for x, y in ((-122, 28), (-20, 28), (-20, 84), (-122, 84))]
     eye = s.p(-70, 20, 128)
-    s.defs["eye"] = (f'<linearGradient id="eye" x2="0" y2="1"><stop stop-color="{CYAN}" stop-opacity=".3"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".04"/></linearGradient>')
-    s.add(f'<path d="{line(area, True)}" fill="{CYAN}" fill-opacity=".07" stroke="{CYAN}" stroke-opacity=".5" stroke-dasharray="5 4"/>')
+    s.defs["eye"] = (f'<linearGradient id="eye" x2="0" y2="1"><stop stop-color="{GREEN}" stop-opacity=".3"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".04"/></linearGradient>')
+    s.add(f'<path d="{line(area, True)}" fill="{GREEN}" fill-opacity=".07" stroke="{GREEN}" stroke-opacity=".5" stroke-dasharray="5 4"/>')
     s.add(f'<g transform="{s.ground(*TOWER)}"><circle class="k" r="32" fill="{s.halo(AMBER, .55)}"/><rect x="-12" y="-12" width="24" height="24" rx="2" fill="{AMBER}" fill-opacity=".15" stroke="{AMBER}" stroke-width="1.8"/></g>')
 
     # shadows on the table

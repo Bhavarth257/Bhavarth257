@@ -56,7 +56,7 @@ A marketplace where farmers sell crop stubble instead of burning it, and transpo
 <sub>TypeScript · Next.js · AWS CDK · DynamoDB · Bedrock</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/movie_agent"><img src="assets/seats.svg" width="100%" alt="A cinema where every free block of three seats is checked and the best one lights up"></a>
+<a href="https://github.com/Bhavarth257/movie_agent"><img src="assets/seats.svg" width="100%" alt="A request matched to the right show, with every block of seats ranked in 3D and the best one picked"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/movie_agent">movie_agent</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts. Four scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a> and <a href="scripts/gnss.py">gnss.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts. Five scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a> and <a href="scripts/seats.py">seats.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>

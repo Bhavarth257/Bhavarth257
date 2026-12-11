@@ -14,7 +14,7 @@ from collections import deque
 
 from common import AMBER, BACK, RAMP, Scene, blend, limb, line, move, n, thin, tone
 
-BLUE, CYAN, WHITE = RAMP[1:]
+BLUE, GREEN, WHITE = RAMP[1:]
 RED = "#ff4d6a"
 W, H = 420, 210
 LAP_SHOWN = 25                                   # seconds on screen for one lap
@@ -285,7 +285,7 @@ def gnss():
             dash.append((share(frames[i]["t"]), f"stroke-dashoffset:{1 - gone / total:.4f};opacity:1"))
     s.css.append(".e{stroke-dasharray:1}")
     s.animate("e", dash + [(.985, "stroke-dashoffset:0;opacity:1"), (1, "stroke-dashoffset:0;opacity:0")], cycle, -2)
-    s.add(s.glow_line(line(points), CYAN, 1.9, 'class="e" pathLength="1"'))
+    s.add(s.glow_line(line(points), GREEN, 1.9, 'class="e" pathLength="1"'))
 
     # satellites; a beam goes out while something stands in the way
     spots = [(26 + i * 41, 21 - 9 * math.sin(i / 9 * math.pi)) for i in range(len(SKY))]
@@ -298,9 +298,9 @@ def gnss():
         play(f"b{i}", rows)
         play(f"c{i}", [(share(r["t"]), f"opacity:{1 if r['seen'][i] else .22}") for r in frames])
         beams += f'<path class="b{i}" d="M0 0H100"/>'
-        crafts += (f'<g class="c{i}"><g transform="translate({n(a)} {n(b)}) rotate({-18 + slot * 4})"><g class="o" style="animation-delay:-{slot * .7:.1f}s"><circle r="13" fill="{s.halo(CYAN, .5)}"/>'
-                   f'<rect x="-10" y="-2.5" width="20" height="5" fill="{BLUE}" stroke="{CYAN}" stroke-width=".7"/><rect x="-3" y="-3.6" width="6" height="7.2" rx="1.2" fill="{WHITE}"/></g></g></g>')
-    s.add(f'<g stroke="{CYAN}" stroke-width="1">{beams}</g>', crafts)
+        crafts += (f'<g class="c{i}"><g transform="translate({n(a)} {n(b)}) rotate({-18 + slot * 4})"><g class="o" style="animation-delay:-{slot * .7:.1f}s"><circle r="13" fill="{s.halo(GREEN, .5)}"/>'
+                   f'<rect x="-10" y="-2.5" width="20" height="5" fill="{BLUE}" stroke="{GREEN}" stroke-width=".7"/><rect x="-3" y="-3.6" width="6" height="7.2" rx="1.2" fill="{WHITE}"/></g></g></g>')
+    s.add(f'<g stroke="{GREEN}" stroke-width="1">{beams}</g>', crafts)
 
     # the rover, inside a ring that shows the trust
     play("v", [(share(r["t"]), move(p) + f";opacity:{.5 if hidden(*r['true']) else 1}") for r, p in zip(frames, (at(*r["true"]) for r in frames))])
@@ -324,19 +324,19 @@ def gnss():
     slices += [(z, f'<rect x="-2.6" y="-1.3" width="5.2" height="2.6" rx=".5" fill="{tone(v)}"/>') for z, v in ((1.3, .4), (1.7, .52), (2.1, .66), (2.5, .95))]
     slices += [(z, f'<rect x="-.6" y="-.8" width="2" height="1.6" rx=".3" fill="{tone(v)}"/>') for z, v in ((2.9, .3), (3.3, .4), (3.7, .6))]
     body = "".join(f'<g transform="translate(0 {n(-z * s.up * s.scale)})"><g transform="{plane}"><g class="a">{shape}</g></g></g>' for z, shape in slices)
-    s.add(f'<g class="v"><g transform="{plane}"><g class="g">{ring(CYAN)}</g><g class="h">{ring(RED)}</g></g>{body}</g>')
+    s.add(f'<g class="v"><g transform="{plane}"><g class="g">{ring(GREEN)}</g><g class="h">{ring(RED)}</g></g>{body}</g>')
 
     # the panel: what the rover is steering by, and its trust in GPS over the lap
     left, right, top, bottom = 136, 404, 179, 200
     s.add(f'<rect x="8" y="172" width="404" height="32" rx="6" fill="{BACK}" fill-opacity=".86" stroke="{tone(.3)}" stroke-width=".8"/>')
     curve = [(left + (right - left) * r["t"] / lap, bottom - (bottom - top) * r["trust"]) for r in frames]
-    s.defs["level"] = (f'<linearGradient id="level" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{bottom}" y2="{top}"><stop offset=".2" stop-color="{RED}"/><stop offset=".5" stop-color="{AMBER}"/><stop offset=".75" stop-color="{CYAN}"/></linearGradient>')
+    s.defs["level"] = (f'<linearGradient id="level" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{bottom}" y2="{top}"><stop offset=".2" stop-color="{RED}"/><stop offset=".5" stop-color="{AMBER}"/><stop offset=".75" stop-color="{GREEN}"/></linearGradient>')
     s.animate("w", [(0, f"transform:translateX({left - right}px)"), (1, "transform:none")], cycle, 1)
     s.add(f'<text x="{right}" y="187.5" text-anchor="end" style="font-size:8px" fill="{tone(.5)}">GPS trust</text>')
     s.defs["sweep"] = f'<clipPath id="sweep"><rect class="w" x="{left}" y="170" width="{right - left}" height="34"/></clipPath>'
     s.add(f'<path d="M{left} {top}H{right}M{left} {bottom}H{right}" stroke="{tone(.28)}" stroke-width=".7" stroke-dasharray="2 3"/>',
           f'<g clip-path="url(#sweep)"><path d="{line(curve + [(right, bottom), (left, bottom)], True)}" fill="url(#level)" fill-opacity=".18"/><path d="{line(curve)}" fill="none" stroke="url(#level)" stroke-width="1.7" stroke-linejoin="round"/></g>')
-    modes = {"Trusting GPS": CYAN, "Sky partly blocked": AMBER, "GPS jumped: ignored": RED, "GPS drifting: ignored": RED, "Wheels + IMU only": RED}
+    modes = {"Trusting GPS": GREEN, "Sky partly blocked": AMBER, "GPS jumped: ignored": RED, "GPS drifting: ignored": RED, "Wheels + IMU only": RED}
 
     def mode(i):
         r, near = frames[i], frames[max(0, i - 10):i + 11]

@@ -14,7 +14,7 @@ import random
 
 from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, tone
 
-BLUE, CYAN, WHITE = RAMP[1:]
+BLUE, GREEN, WHITE = RAMP[1:]
 W, H = 420, 210
 CELL = 5                                  # size of a map cell in drawing units
 COLS, ROWS, YARD = 66, 34, 9              # building size in cells, and the yard in front of it
@@ -255,10 +255,10 @@ def swarm():
             if i % 4 == 0 or i == samples:
                 dash.append((share(moments[i]), f"stroke-dashoffset:{1 - gone / total:.3f};opacity:1"))
         s.animate(f"t{b}", dash + [(fade, "stroke-dashoffset:0;opacity:1"), (1, "stroke-dashoffset:0;opacity:0")], cycle, -2)
-        colour = (CYAN, "#8f7bff", WHITE)[b]
+        colour = (GREEN, BLUE, WHITE)[b]
         trails += f'<path class="t{b}" pathLength="1" d="{line([at(x + .5, y + .5) for x, y in route])}" stroke="{colour}"/>'
-        pools += (f'<g class="p{b}"><g transform="{" ".join(plane.split()[:4])} 0 0)"><circle r="{LIDAR * CELL * .8:.0f}" fill="{s.halo(CYAN, .6)}"/>'
-                  f'<g class="s" style="animation-delay:-{b * .5}s"><path d="M0 0L50-11A51 51 0 0 1 50 11z" fill="{CYAN}" opacity=".3"/><path d="M0 0H51" stroke="{WHITE}" stroke-width="1.2" opacity=".75"/></g></g></g>')
+        pools += (f'<g class="p{b}"><g transform="{" ".join(plane.split()[:4])} 0 0)"><circle r="{LIDAR * CELL * .8:.0f}" fill="{s.halo(GREEN, .6)}"/>'
+                  f'<g class="s" style="animation-delay:-{b * .5}s"><path d="M0 0L50-11A51 51 0 0 1 50 11z" fill="{GREEN}" opacity=".3"/><path d="M0 0H51" stroke="{WHITE}" stroke-width="1.2" opacity=".75"/></g></g></g>')
         bodies += f'<g class="p{b}"><circle cy="-8" r="25" fill="{s.halo(colour, .6)}"/><g transform="scale(1.3)">{robot(s, b, colour, plane)}</g></g>'
     s.css.append("@keyframes s{to{transform:rotate(360deg)}}.s{animation:s 1.5s linear infinite}.t0,.t1,.t2{stroke-dasharray:1}")
 
@@ -291,7 +291,7 @@ def swarm():
         t = share(k / GROUPS * end)
         if t <= 0:
             t = .0005
-        s.css.append(f"@keyframes g{k}{{0%,{n(t * 100)}%{{opacity:0;fill:{CYAN}}}{n(t * 100 + .7)}%{{opacity:1;fill:{CYAN}}}{n(t * 100 + 6)}%,{n(fade * 100)}%{{opacity:1;fill:{tone(.17)}}}100%{{opacity:0;fill:{tone(.17)}}}}}"
+        s.css.append(f"@keyframes g{k}{{0%,{n(t * 100)}%{{opacity:0;fill:{GREEN}}}{n(t * 100 + .7)}%{{opacity:1;fill:{GREEN}}}{n(t * 100 + 6)}%,{n(fade * 100)}%{{opacity:1;fill:{tone(.17)}}}100%{{opacity:0;fill:{tone(.17)}}}}}"
                      f".g{k}{{fill:{tone(.17)};animation:g{k} {n(cycle)}s linear infinite}}"
                      f"@keyframes r{k}{{0%,{n(t * 100)}%{{opacity:0;transform:translateY(7px)}}{n(t * 100 + 2.2)}%,{n(fade * 100)}%{{opacity:1;transform:none}}100%{{opacity:0}}}}.r{k}{{animation:r{k} {n(cycle)}s ease-out infinite}}")
     s.add(pools, f'<g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6">{trails}</g>', solids,
@@ -315,7 +315,7 @@ def robot(s, b, colour, plane):
     flat = " ".join(plane.split()[:4]) + " 0 0)"
     wheels = "".join(f'<rect x="{x}" y="{y}" width="8" height="3.4" rx="1.4"/>' for x in (-12, 4) for y in (-9, 5.6))
     legs = '<path d="M-8-7.3L-3-3M8-7.3L3-3M-8 7.3L-3 3M8 7.3L3 3" stroke-width="2.4"/>'
-    slices = [(z, f'<g fill="{tone(.12 + z * .03)}"{f""" stroke="{CYAN}" stroke-width=".8" """ if z == 6 else ""}>{wheels}</g>') for z in (0, 1.5, 3, 4.5, 6)]
+    slices = [(z, f'<g fill="{tone(.12 + z * .03)}"{f""" stroke="{GREEN}" stroke-width=".8" """ if z == 6 else ""}>{wheels}</g>') for z in (0, 1.5, 3, 4.5, 6)]
     slices += [(z, f'<g stroke="{tone(.7)}">{legs}</g>') for z in (7, 8.5)]
     slices += [(z, f'<rect x="-11" y="-5.5" width="22" height="11" rx="2.5" fill="{tone(v)}"/>') for z, v in ((9.5, .34), (10.7, .42), (11.9, .5), (13.1, .58))]
     slices.append((14.3, f'<rect x="-11" y="-5.5" width="22" height="11" rx="2.5" fill="{colour}"/><rect x="-8" y="-3" width="8" height="6" rx="1" fill="{tone(.3)}"/>'))

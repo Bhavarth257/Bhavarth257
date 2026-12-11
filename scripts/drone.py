@@ -14,7 +14,7 @@ import random
 
 from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, tone
 
-BLUE, CYAN, WHITE = RAMP[1:]
+BLUE, GREEN, WHITE = RAMP[1:]
 RED = "#ff4d6a"                       # an obstacle that was not on the map
 W, H = 420, 210
 WIDE, DEEP, TOP = 420, 170, 84        # size of the city and the flight ceiling
@@ -264,7 +264,7 @@ def drone():
     for c, r in ((4, 1), (0, 2)):
         x, y = BLOCK_X[c], BLOCK_Y[r]
         s.add(f'<path d="{line([at(x, y), at(x + BLOCK_W, y), at(x + BLOCK_W, y + BLOCK_D), at(x, y + BLOCK_D)], True)}" fill="{tone(.17)}" stroke="{tone(.34)}" stroke-width=".8"/>')
-    s.add(f'<g transform="{s.ground(PAD[0] - WIDE / 2, PAD[1] - DEEP / 2)}" fill="none" stroke="{CYAN}" stroke-width="2"><circle r="14"/><path d="M-5-7V7M5-7V7M-5 0H5"/></g>')
+    s.add(f'<g transform="{s.ground(PAD[0] - WIDE / 2, PAD[1] - DEEP / 2)}" fill="none" stroke="{GREEN}" stroke-width="2"><circle r="14"/><path d="M-5-7V7M5-7V7M-5 0H5"/></g>')
 
     # buildings, with the crane among them in the right order
     rng, window_css = random.Random(6), ""
@@ -351,14 +351,14 @@ def drone():
     s.css.append(f".t{{stroke-dasharray:{tail} 2}}")
     s.animate("t", dash + [(1, f"stroke-dashoffset:{-1 - tail}")], cycle, samples // 4)
     s.defs["cone"] = (f'<linearGradient id="cone"><stop stop-color="{AMBER}" stop-opacity=".55"/><stop offset="1" stop-color="{AMBER}" stop-opacity=".1"/></linearGradient>')
-    s.defs["fan"] = f'<radialGradient id="fan" gradientUnits="userSpaceOnUse" r="{CAMERA}"><stop stop-color="{CYAN}" stop-opacity=".55"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>'
+    s.defs["fan"] = f'<radialGradient id="fan" gradientUnits="userSpaceOnUse" r="{CAMERA}"><stop stop-color="{GREEN}" stop-opacity=".55"/><stop offset="1" stop-color="{GREEN}" stop-opacity="0"/></radialGradient>'
     fan = f"M0 0L{n(CAMERA * math.cos(.5))} {n(-CAMERA * math.sin(.5))}A{CAMERA} {CAMERA} 0 0 1 {n(CAMERA * math.cos(.5))} {n(CAMERA * math.sin(.5))}z"
-    rotors = "".join(f'<g transform="translate({a} {b})"><circle r="8" fill="{CYAN}" fill-opacity=".3" stroke="{WHITE}"/><path class="o" d="M-7.5 0H7.5" stroke="{WHITE}" stroke-width="1.8"/></g>'
+    rotors = "".join(f'<g transform="translate({a} {b})"><circle r="8" fill="{GREEN}" fill-opacity=".3" stroke="{WHITE}"/><path class="o" d="M-7.5 0H7.5" stroke="{WHITE}" stroke-width="1.8"/></g>'
                      for a in (-10.5, 10.5) for b in (-10.5, 10.5))
-    s.add(f'<g class="s"><ellipse rx="12" ry="8" fill="{BACK}" opacity=".45"/><ellipse rx="9" ry="6" fill="{s.halo(CYAN, .8)}"/></g>',
+    s.add(f'<g class="s"><ellipse rx="12" ry="8" fill="{BACK}" opacity=".45"/><ellipse rx="9" ry="6" fill="{s.halo(GREEN, .8)}"/></g>',
           f'<g class="j"><path class="e" d="M0 0L100-13V13z" fill="url(#cone)"/></g>',
-          s.glow_line(line(points), CYAN, 1.9, 'class="t" pathLength="1"'),
-          f'<g class="f"><g class="i"><g transform="{plane}"><path class="y" d="{fan}" fill="url(#fan)"/></g></g><g transform="scale(.82)"><circle r="24" fill="{s.halo(CYAN, .4)}"/>'
+          s.glow_line(line(points), GREEN, 1.9, 'class="t" pathLength="1"'),
+          f'<g class="f"><g class="i"><g transform="{plane}"><path class="y" d="{fan}" fill="url(#fan)"/></g></g><g transform="scale(.82)"><circle r="24" fill="{s.halo(GREEN, .4)}"/>'
           f'<g transform="{plane}"><g class="y"><path d="M-10.5-10.5L10.5 10.5M10.5-10.5L-10.5 10.5" stroke="{WHITE}" stroke-width="3"/>{rotors}</g></g>'
           f'<ellipse cy="1.5" rx="5" ry="3.8" fill="{BLUE}"/><ellipse cy="-.8" rx="5" ry="3.8" fill="{WHITE}"/></g></g>')
     s.save("drone", "A drone plans a route over a city, avoids an unexpected crane, finds the right person among look-alikes, follows them and flies home")

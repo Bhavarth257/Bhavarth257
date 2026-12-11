@@ -7,7 +7,7 @@ from pathlib import Path
 ASSETS = Path(__file__).parent.parent / "assets"
 
 BACK, FLOOR = "#030918", "#0b1a3a"
-RAMP = ["#4226b8", "#4d74ff", "#16ccff", "#dcfcff"]  # dark to bright, like lidar intensity
+RAMP = ["#1a2fa8", "#2f6dff", "#2bff77", "#eaffee"]  # deep blue, blue, neon green, near white
 AMBER = "#ffb52e"                                    # whatever the robots are looking for
 
 
