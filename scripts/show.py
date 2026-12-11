@@ -1,11 +1,11 @@
-"""The introduction as a drone light show.
+"""The introduction as a 3D drone light show.
 
     python scripts/show.py
 
-The same drones spell two lines, draw three robots and land. Between two formations every
-drone gets the target that keeps the swarm safe: routes are swapped until no pair would
-fly towards each other. The whole swarm turns once around its middle on the way, which
-does not change any distance, and the script measures how close two drones ever come.
+The same drones spell two lines, draw three robots and land. Every formation is three
+drones deep, and the whole swarm keeps turning: slowly while it holds a picture, once
+around between two pictures. Targets are handed out so that no two drones would fly
+towards each other, and the script measures how close any two of them come.
 """
 
 import math
@@ -15,12 +15,14 @@ from common import BACK, RAMP, YELLOW, Scene, blend, ease, n, tone
 
 BLUE, GREEN, PALE = RAMP[1:]
 SKY = "#7fd4ff"
-W, H = 840, 230
-MIDDLE = (420, 98)
-LENS = 1300                                  # larger is flatter
-UNIT, GAP = 9.6, .64                         # pixels per letter unit, distance between drones in units
-HOLDS, MOVES, GROUND = (5, 4.4, 4.6), (3, 3, 2.8, 3.4), .7
-SAMPLES = 9                                  # route points per move
+W, H = 840, 250
+MIDDLE = (420, 108)
+LENS = 880                                   # smaller gives a stronger perspective
+UNIT, TALL, GAP = 9.9, 1.28, 8.7             # pixels per letter unit, height stretch, pixels between drones
+LAYERS, DEEP = 3, 10                         # rows behind each other, and the distance between them
+SWING, TILT = math.radians(25), .3           # how far a picture turns while it is held; view from slightly above
+HOLDS, MOVES, GROUND = (5, 4.4, 4.6), (3, 3, 2.8, 3.4), .6
+SAMPLES, STILLS = 16, 4                      # route points per move and per held picture
 
 LETTERS = {  # width, then strokes as x, y, x, y, ... in a box 6 units high
     "A": (4, [0, 6, 2, 0, 4, 6], [.8, 4, 3.2, 4]), "B": (4, [0, 6, 0, 0, 2.7, 0, 3.8, .8, 3.8, 2.1, 2.7, 2.9, 0, 2.9], [2.7, 2.9, 4, 3.9, 4, 5, 2.8, 6, 0, 6]),
@@ -63,9 +65,9 @@ def words(text):
     for c in text:
         width, *strokes = LETTERS[c]
         for stroke in strokes:
-            points += [((x + a) * UNIT, (b - 3) * UNIT) for a, b in trace(stroke, GAP)]
+            points += trace([(x + v) * UNIT if i % 2 == 0 else (v - 3) * UNIT * TALL for i, v in enumerate(stroke)], GAP)
         x += width + 1.75
-    return spread(points, GAP * UNIT * .72)
+    return spread(points, GAP * .72)
 
 
 def circle(x, y, r):
@@ -74,14 +76,14 @@ def circle(x, y, r):
 
 def robots():
     """A drone, a robotic arm with a cube, and a rover on folding legs."""
-    drone = [[-48, -22, 48, 22], [-48, 22, 48, -22], *[circle(a * 52, b * 25, 21) for a in (-1, 1) for b in (-1, 1)], circle(0, 0, 9)]
+    drone = [[-48, -22, 48, 22], [-48, 22, 48, -22], *[circle(a * 52, b * 25, 21) for a in (-1, 1) for b in (-1, 1)], circle(0, 0, 10)]
     arm = [[-52, 46, -14, 46], [-33, 46, -33, 26], circle(-33, 17, 8), [-28, 10, 2, -36], circle(6, -41, 6), [12, -37, 42, -4], [30, 4, 54, 4], [30, 4, 30, 20], [54, 4, 54, 20],
            [35, 24, 49, 24, 49, 40, 35, 40, 35, 24]]
     rover = [[-50, -26, 50, -26, 50, -6, -50, -6, -50, -26], [-38, -6, -56, 12, -40, 30], [38, -6, 56, 12, 40, 30], circle(-38, 33, 14), circle(38, 33, 14), [22, -26, 22, -42, 44, -42, 44, -26], [-34, -26, -34, -50]]
     points = []
     for middle, shape in ((-262, drone), (0, arm), (262, rover)):
-        points += [(x * 1.12 + middle, y * 1.12) for stroke in shape for x, y in trace(stroke, 6.6)]
-    return spread(points, 5)
+        points += [(x * 1.12 + middle, y * 1.12) for stroke in shape for x, y in trace(stroke, 7.6)]
+    return spread(points, 6)
 
 
 def fill_up(points, count, y, wide):
@@ -89,7 +91,7 @@ def fill_up(points, count, y, wide):
     rest = count - len(points)
     if rest <= 4:
         end = max(x for x, _ in points) + 13
-        return points + [(end + 6.5 * (i % 2), 3 * UNIT - 6.5 * (i // 2)) for i in range(rest)]
+        return points + [(end + 6.5 * (i % 2), 3 * UNIT * TALL - 6.5 * (i // 2)) for i in range(rest)]
     return points + [(wide * (2 * i / max(1, rest - 1) - 1), y) for i in range(rest)]
 
 
@@ -119,39 +121,31 @@ def show():
     rng = random.Random(4)
     first, second, third = words("HI, I'M BHAVARTH"), words("I BUILD ROBOTS"), robots()
     count = max(map(len, (first, second, third)))
-    stages = [fill_up(first, count, 5.6 * UNIT, 300), fill_up(second, count, 5.6 * UNIT, 260), fill_up(third, count, 72, 380)]
-    across = 44
-    pads = [((i % across - (across - 1) / 2) * 17, 104, (i // across) * 17 - 60) for i in range(count)]
-    stages = [[(x, y, 0.0) for x, y in stage] for stage in stages] + [pads]
-    flights = [stages[0]]
-    for stage in stages[1:]:
+    stages = [fill_up(first, count, 76, 300), fill_up(second, count, 76, 260), fill_up(third, count, 74, 350)]
+    across = 40
+    pads = [((i % across - (across - 1) / 2) * 17, 104, (i // across) * 34 - 85) for i in range(count)]
+    flights = [[(x, y, 0.0) for x, y in stages[0]]]
+    for stage in [[(x, y, 0.0) for x, y in stage] for stage in stages[1:]] + [pads]:
         flights.append(safe(flights[-1], stage))
-    # back to the first line: the loop has to close, so every drone returns to its own place by the safest order
-    home = safe(flights[-1], stages[0])
-
+    # every drone looks the same, so the loop closes as long as every place is taken again
+    flights.append(safe(flights[-1], flights[0]))
     depth = [rng.uniform(-1, 1) for _ in range(count)]
 
-    def between(a, b, t, calm=False):
-        """All positions a share t of the way through a move.
+    def between(a, b, t):
+        """Positions a share t of the way through a move, before the swarm is turned.
 
         In the air every drone gets its own depth. Near the ground that depth follows the
         landing rows, so it can only add to the distance between two drones.
         """
+        s = ease(t)
         rows = [p[2] + q[2] for p, q in zip(a, b)]
         most = max(map(abs, rows))
-        deep = [r / most for r in rows] if most else depth
-        s = ease(t)
-        bump = math.sin(math.pi * s) * (40 if calm else 170)
-        angle = 0 if calm else math.tau * s
-        c, d = math.cos(angle), math.sin(angle)
-        spots = []
-        for (x0, y0, z0), (x1, y1, z1), k in zip(a, b, deep):
-            x, y, z = x0 + (x1 - x0) * s, y0 + (y1 - y0) * s, z0 + (z1 - z0) * s + k * bump
-            spots.append((x * c + z * d, y, z * c - x * d))
-        return spots
+        spread_out = [r / most for r in rows] if most else depth
+        bump = math.sin(math.pi * s) * (60 if most else 170)
+        return [tuple(u + (v - u) * s for u, v in zip(p, q))[:2] + (p[2] + (q[2] - p[2]) * s + k * bump,) for p, q, k in zip(a, b, spread_out)]
 
     def closest(spots):
-        order = sorted(spots)
+        order = sorted((x, y, z + k * DEEP) for x, y, z in spots for k in range(LAYERS))
         best = 1e9
         for i, p in enumerate(order):
             for q in order[i + 1:]:
@@ -160,18 +154,18 @@ def show():
                 best = min(best, math.dist(p, q))
         return best
 
-    moves = [(flights[0], flights[1], False), (flights[1], flights[2], False), (flights[2], flights[3], True), (flights[3], home, False)]
-    nearest = min(closest(between(a, b, k / 30, calm)) for a, b, calm in moves for k in range(31))
-    print(f"{count} drones, formations of {len(first)}, {len(second)} and {len(third)} points; two drones are never closer than {nearest:.1f} px")
-    assert nearest > 2.5
+    nearest = min(closest(between(a, b, k / 24)) for a, b in zip(flights, flights[1:]) for k in range(25))
+    print(f"{count * LAYERS} drones in {LAYERS} layers, pictures of {len(first)}, {len(second)} and {len(third)} points; two drones are never closer than {nearest:.1f} px")
+    assert nearest > 4
 
-    # the loop only closes if each drone ends where it began, so the last move hands over to a twin
     cycle = sum(HOLDS) + sum(MOVES) + GROUND
-    twin = {p: i for i, p in enumerate(flights[0])}
+    calm = 2 * SWING / (sum(HOLDS) / 3)              # turning speed while a picture is held
 
-    def screen(p):
-        s = LENS / (LENS + p[2])
-        return MIDDLE[0] + p[0] * s, MIDDLE[1] + p[1] * s
+    def project(p, angle):
+        """Turn the swarm around its upright axis and look at it through the lens."""
+        x, z = p[0] * math.cos(angle) + p[2] * math.sin(angle), p[2] * math.cos(angle) - p[0] * math.sin(angle)
+        s = LENS / (LENS + z)
+        return MIDDLE[0] + x * s, MIDDLE[1] + (p[1] - z * TILT * .25) * s
 
     def paint(p, stage):
         """Colour of a drone in a formation."""
@@ -181,57 +175,65 @@ def show():
         if stage == 1:
             return blend(GREEN, YELLOW, min(1, u * 1.25))
         if stage == 2:
-            return SKY if p[1] >= 71 else (GREEN if p[0] < -130 else YELLOW if p[0] < 130 else SKY)
+            return SKY if p[1] >= 73 else (GREEN if p[0] < -130 else YELLOW if p[0] < 130 else SKY)
         return BLUE
 
-    s = Scene(W, H, *MIDDLE)
-    tracks = [[] for _ in range(count)]
+    tracks, layers = [[] for _ in range(count)], []
 
-    def mark(t, spots, colours=None):
+    def mark(t, spots, angle, colours=None):
         for i, p in enumerate(spots):
-            x, y = screen(p)
-            tracks[i].append((t / cycle, f"translate:{x:.0f}px {y:.0f}px" + (f";fill:{colours[i]}" if colours else "")))
+            x, y = project(p, angle)
+            tracks[i].append((t / cycle, f"translate:{x:.1f}px {y:.1f}px" + (f";color:{colours[i]}" if colours else "")))
+        layers.append((t / cycle, math.sin(angle), math.cos(angle)))
 
     t = 0
-    for stage, (a, b, calm) in enumerate(moves):
-        hold = HOLDS[stage] if stage < 3 else GROUND
-        colours = [paint(p, stage) for p in a]
-        # while they hold a formation, a slow wave runs through the swarm
-        steps = 3 if stage < 3 else 1
-        for k in range(steps + 1):
-            wave = 0 if k in (0, steps) else 2.4
-            mark(t + hold * k / steps, [(x, y + wave * math.sin(x * .02 + k * 2.2), z) for x, y, z in a], colours if k in (0, steps) else None)
+    for stage in range(4):
+        a, b = flights[stage], flights[stage + 1]
+        hold, colours = HOLDS[stage] if stage < 3 else GROUND, [paint(p, stage) for p in a]
+        start, stop = (-SWING, SWING) if stage < 3 else (0, 0)
+        for k in range(STILLS + 1 if stage < 3 else 2):
+            share = k / (STILLS if stage < 3 else 1)
+            mark(t + hold * share, a, start + (stop - start) * share, colours if share in (0, 1) else None)
         t += hold
+        # between two pictures the swarm turns on without a jerk: same speed at both ends
+        goal = {0: math.tau - SWING, 1: math.tau - SWING, 2: math.tau, 3: math.tau - SWING}[stage]
+        speed_in, speed_out = (calm if stage < 3 else 0) * MOVES[stage], (calm if stage != 2 else 0) * MOVES[stage]
         for k in range(1, SAMPLES):
-            mark(t + MOVES[stage] * k / SAMPLES, between(a, b, k / SAMPLES, calm))
+            u = k / SAMPLES
+            angle = (2 * u ** 3 - 3 * u * u + 1) * stop + (u ** 3 - 2 * u * u + u) * speed_in + (3 * u * u - 2 * u ** 3) * goal + (u ** 3 - u * u) * speed_out
+            mark(t + MOVES[stage] * u, between(a, b, u), angle)
         t += MOVES[stage]
-    mark(cycle, home, [paint(p, 0) for p in home])
+    mark(cycle, flights[4], -SWING, [paint(p, 0) for p in flights[4]])
 
-    # night sky, horizon, ground and landing pads
-    stars = "".join(f'<circle cx="{rng.uniform(0, W):.0f}" cy="{rng.uniform(0, 150) ** 1.0:.0f}" r="{rng.uniform(.4, 1.1):.1f}" opacity="{rng.uniform(.25, .8):.2f}"/>' for _ in range(90))
+    s = Scene(W, H, *MIDDLE)
+    # night sky, horizon, ground and city: a handful of shapes, because everything is redrawn for every frame
+    level = 200
     s.defs["dusk"] = f'<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="{BLUE}" stop-opacity="0"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".2"/></linearGradient>'
-    level = 182
+    stars = ["".join(f"M{rng.uniform(0, W):.0f} {rng.uniform(0, 165):.0f}h0" for _ in range(amount)) for amount in (55, 30)]
     ground = "".join(f"M{420 + i * 34:.0f} {level}L{420 + i * 130:.0f} {H}" for i in range(-14, 15)) + "".join(f"M0 {level + v}H{W}" for v in (4, 10, 19, 31, 46))
-    city, x = "", 0
+    city, lights, x = "", {YELLOW: "", SKY: "", GREEN: ""}, 0
     while x < W:
         wide, tall = rng.randint(12, 30), rng.randint(6, 26) + (14 if x < 150 or x > 690 else 0)
-        city += f'<path d="M{x} {level}v-{tall}h{wide}v{tall}z" fill="{tone(.12)}"/>'
+        city += f"M{x} {level}v-{tall}h{wide}v{tall}z"
         for a in range(x + 3, x + wide - 3, 5):
             for b in range(4, tall - 2, 6):
                 if rng.random() < .35:
-                    city += f'<path d="M{a} {level - b}h1.8v-2.2h-1.8z" fill="{rng.choice((YELLOW, SKY, GREEN))}" opacity=".7"/>'
+                    lights[rng.choice(list(lights))] += f"M{a} {level - b}h1.8v-2.2h-1.8z"
         x += wide + rng.randint(0, 4)
-    s.add(f'<g fill="{SKY}">{stars}</g><path d="M0 70H{W}V{level}H0z" fill="url(#dusk)"/>{city}<path d="M0 {level}H{W}V{H}H0z" fill="{BACK}"/><path d="{ground}" stroke="{tone(.2)}" stroke-width=".9"/><path d="M0 {level}H{W}" stroke="{GREEN}" stroke-opacity=".45"/>')
-
-    drones = ""
+    s.add(f'<g stroke="{SKY}" stroke-linecap="round"><path d="{stars[0]}" stroke-width="1.1" opacity=".5"/><path d="{stars[1]}" stroke-width="1.8" opacity=".75"/></g><path d="M0 80H{W}V{level}H0z" fill="url(#dusk)"/><path d="{city}" fill="{tone(.12)}"/>',
+          *(f'<path d="{d}" fill="{c}" opacity=".7"/>' for c, d in lights.items()),
+          f'<path d="M0 {level}H{W}V{H}H0z" fill="{BACK}"/><path d="{ground}" stroke="{tone(.2)}" stroke-width=".9"/><path d="M0 {level}H{W}" stroke="{GREEN}" stroke-opacity=".45"/>')
     for i, frames in enumerate(tracks):
-        s.css.append(f"@keyframes d{i}{{" + "".join(f"{n(p * 100)}%{{{css}}}" for p, css in frames) + "}" + f"#d{i}{{{frames[0][1]};animation:d{i} {n(cycle)}s linear infinite}}")
-        drones += f'<use href="#o" id="d{i}"/>'
-    s.defs["o"] = '<g id="o"><circle r="5.6" opacity=".2"/><circle r="3.3" opacity=".35"/><circle r="2"/><circle r=".95" fill="#fff" opacity=".85"/></g>'
-    s.add(drones)
-    # `twin` proves that the loop closes on the same set of places
-    assert all(p in twin for p in home)
-    s.save("show", "A drone light show: the drones spell Hi, I'm Bhavarth, then I build robots, then draw a drone, a robotic arm and a rover")
+        s.css.append(f"@keyframes d{i}{{" + "".join(f"{n(p * 100)}%{{{css}}}" for p, css in frames) + "}" + f".d{i}{{{frames[0][1]};animation:d{i} {n(cycle)}s linear infinite}}")
+    # the layers only differ by a small shift, so one moving group per layer is enough
+    s.css.append("circle{fill:currentColor;stroke:currentColor}")
+    for k in range(LAYERS - 1, -1, -1):
+        back = k * DEEP
+        if k:
+            s.animate(f"k{k}", [(p, f"transform:translate({back * side:.1f}px,{-back * ahead * TILT:.1f}px)") for p, side, ahead in layers], cycle)
+        look = 'stroke-width="5.4" stroke-opacity=".22"' if not k else f'stroke-width="0" fill-opacity="{.62 - .2 * (k - 1):.2f}"'
+        s.add(f'<g class="k{k}" {look}>' + "".join(f'<circle class="d{i}" r="{2.3 if not k else 2}"/>' for i in range(count)) + "</g>")
+    s.save("show", "A 3D drone light show: the drones spell Hi, I'm Bhavarth, then I build robots, then draw a drone, a robotic arm and a rover")
 
 
 if __name__ == "__main__":

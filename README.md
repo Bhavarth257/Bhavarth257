@@ -1,5 +1,3 @@
-<img src="assets/banner.svg" width="100%" alt="Three robots map a dark building in 3D and raise walls that spell Bhavarth Kokane">
-
 <img src="assets/show.svg" width="100%" alt="Hi, I'm Bhavarth. I build robots. Written in the sky by a drone light show.">
 
 Lately I've been working on a drone that finds people who need help, a team of robots that searches collapsed buildings, and a robotic arm that learned to pick things up. I mostly write C++ and Python, with ROS 2.
@@ -67,4 +65,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts, and every project scene is a small simulation: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a>, <a href="scripts/parali.py">parali.py</a> and <a href="scripts/seats.py">seats.py</a>. The banner is in <a href="scripts/banner.py">banner.py</a> and the drone show in <a href="scripts/show.py">show.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts, and every project scene is a small simulation: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a>, <a href="scripts/parali.py">parali.py</a> and <a href="scripts/seats.py">seats.py</a>. The drone show at the top is in <a href="scripts/show.py">show.py</a>.</sub>
