@@ -1,41 +1,70 @@
-<img src="assets/banner.svg" width="100%" alt="Bhavarth Kokane">
+<img src="assets/banner.svg" width="100%" alt="Three robots map a dark building in 3D and raise walls that spell Bhavarth Kokane">
 
-Hi, I'm Bhavarth. I build robots, mostly in simulation, and more recently one real arm. ROS 2, C++, Python, PX4, Gazebo, PyTorch.
+### Hi, I'm Bhavarth. I build robots.
 
-### [Search-and-rescue drone](https://github.com/Bhavarth257/Autonomous-drone-surveillance-system)
+Lately that means a drone that finds people who need help, a team of robots that searches collapsed buildings, and a robotic arm that learned to pick things up. I mostly write C++ and Python, with ROS 2.
 
-Someone who needs help shares their GPS. The drone flies over, works out which person it is and stays with them.
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/Autonomous_swarm_bots"><img src="assets/swarm.svg" width="100%" alt="Three robots searching a collapsed building together, mapping it and finding victims"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/Autonomous_swarm_bots">Rescue swarm</a></b>
+<br>
+Three wheel-leg robots search a collapsed building with no central controller. If one tips over, the others take its rooms. In three hard simulated buildings they found 4 or 5 of the 6 victims each time, with no false positives.
+<br><br>
+<sub>ROS 2 · Gazebo · Nav2 · YOLOv8 · C++</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system"><img src="assets/drone.svg" width="100%" alt="A drone avoiding an unexpected crane, finding the right person among look-alikes and following them"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/Autonomous-drone-surveillance-system">Search-and-rescue drone</a></b>
+<br>
+Someone shares their GPS position. The drone flies to them around buildings, picks them out by camera and stays with them. Across three full simulated missions it never followed the wrong person.
+<br><br>
+<sub>PX4 · ROS 2 · Gazebo · YOLO · C++</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/Robotic-arm"><img src="assets/arm.svg" width="100%" alt="Two robotic arms passing cubes to each other in mid-air and stacking them into a tower"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/Robotic-arm">Robotic arm</a></b>
+<br>
+An SO-101 arm that learned to pick and place a cube with PPO. It succeeds 96% of the time in simulation, or 86% with randomised physics and delays. The real arm now moves through MoveIt. Next up: two arms handing objects to each other, as in the animation.
+<br><br>
+<sub>PyTorch · ManiSkill · MoveIt · ROS 2</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/gnss-sentinel"><img src="assets/gnss.svg" width="100%" alt="A rover driving a lap through hills and a town, steering by wheels and IMU whenever GPS jumps or drifts"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/gnss-sentinel">GNSS Sentinel</a></b>
+<br>
+Scores how much a rover should trust its GPS, from 0 to 1, and leans on wheels and IMU when the fix goes bad. In simulation its error is 0.7 to 1.2 m, against 2.3 m for raw GPS. <a href="https://bhavarth257.github.io/gnss-sentinel/">Try it in your browser</a>.
+<br><br>
+<sub>JavaScript · three.js</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/haybales_ecommerce"><img src="assets/parali.svg" width="100%" alt="Farmers selling straw through offers while trucks clear the fields before sowing, and one unlisted field burning"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/haybales_ecommerce">Parali Setu</a></b>
+<br>
+A marketplace where farmers sell crop stubble instead of burning it, and transporters pick up the haul. Works in seven languages and on cheap phones. Built for the AWS Bharat Builds hackathon.
+<br><br>
+<sub>TypeScript · Next.js · AWS CDK · DynamoDB · Bedrock</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://github.com/Bhavarth257/movie_agent"><img src="assets/seats.svg" width="100%" alt="A request matched to the right show, with every block of seats ranked in 3D and the best one picked"></a>
+<br>
+<b><a href="https://github.com/Bhavarth257/movie_agent">movie_agent</a></b>
+<br>
+Tell it a film and it will find a show and hold the best seats. The show parser, matcher and seat picker are done. Booking and the Telegram side come next.
+<br><br>
+<sub>Python · SQLite · Claude</sub>
+</td>
+</tr>
+</table>
 
-GPS is too rough to tell two people apart when they're close together, so the drone watches how each person moves and compares that with how the GPS moves. It hasn't flown on real hardware yet.
-
-<img src="images/drone-dashboard.png" width="100%" alt="Drone dashboard with a city map, the drone's camera locked on a walking person, and telemetry">
-
-### [Rescue swarm](https://github.com/Bhavarth257/Autonomous_swarm_bots)
-
-Three robots split up a collapsed building and look for people. No central computer tells them what to do, and if one tips over the others take its rooms.
-
-This is the fifth robot design. An early one kept doing backflips. On the hard maps they find 4 or 5 of the 6 victims, and everything that went wrong on the way is in [ISSUES_FACED.md](https://github.com/Bhavarth257/Autonomous_swarm_bots/blob/main/ISSUES_FACED.md).
-
-<img src="images/swarm-robot.jpg" width="42%" alt="The red wheel-leg robot in the simulator"> <img src="images/swarm-dashboard.png" width="56%" alt="Mission control with the map three robots made of the building">
-
-### [Robotic arm](https://github.com/Bhavarth257/Robotic-arm)
-
-An SO-101 arm that learned to pick up a cube and put it down somewhere else. In simulation it works 96% of the time, or 86% once I randomise the physics and add delays. The real one moves through MoveIt. Next I want two arms handing things to each other.
-
-### [GNSS Sentinel](https://github.com/Bhavarth257/gnss-sentinel)
-
-Small robots tend to believe whatever their GPS says. This one scores how much to trust it, and falls back on its wheels and IMU when the GPS jumps or drifts.
-
-It [runs in your browser](https://bhavarth257.github.io/gnss-sentinel/). Press 2 to make the GPS drift and watch what the rover does.
-
-<img src="images/gnss-sentinel.jpg" width="100%" alt="The rover on a trail with its GPS trust at 0.98">
-
-### [Parali Setu](https://github.com/Bhavarth257/haybales_ecommerce)
-
-Farmers in Punjab and Haryana burn their leftover straw because clearing the field costs money. This is a site where they can sell it instead. Made for the AWS Bharat Builds hackathon.
-
-<img src="images/parali-setu.jpg" width="100%" alt="Parali Setu home page: Don't burn your stubble. Sell it.">
-
-### [movie_agent](https://github.com/Bhavarth257/movie_agent)
-
-Not finished. You tell it a film and it finds a show and good seats. It can read the listings, match shows and pick seats, but it can't book anything yet.
+<sub>Everything above is drawn by Python scripts, and every project scene is a small simulation: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a>, <a href="scripts/parali.py">parali.py</a> and <a href="scripts/seats.py">seats.py</a>. The banner is in <a href="scripts/banner.py">banner.py</a>.</sub>
