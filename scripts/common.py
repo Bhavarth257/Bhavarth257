@@ -7,8 +7,8 @@ from pathlib import Path
 ASSETS = Path(__file__).parent.parent / "assets"
 
 BACK, FLOOR = "#030918", "#0b1a3a"
-RAMP = ["#1a2fa8", "#2f6dff", "#2bff77", "#eaffee"]  # deep blue, blue, neon green, near white
-AMBER = "#ffb52e"                                    # whatever the robots are looking for
+RAMP = ["#1a2fa8", "#2f6dff", "#2bff77", "#f5ff9e"]  # deep blue, blue, neon green, pale yellow
+YELLOW = "#ffd60a"                                    # whatever the robots are looking for
 
 
 def n(value):
@@ -169,7 +169,7 @@ class Scene:
     def brackets(self, w, h, width=2.4):
         arm = min(w, h) * .55
         d = "".join(f"M{n(a * w)} {n(b * (h - arm))}V{n(b * h)}H{n(a * (w - arm))}" for a in (-1, 1) for b in (-1, 1))
-        return f'<path d="{d}" fill="none" stroke="{AMBER}" stroke-width="{width}"/>'
+        return f'<path d="{d}" fill="none" stroke="{YELLOW}" stroke-width="{width}"/>'
 
     def save(self, name, title):
         ASSETS.mkdir(exist_ok=True)

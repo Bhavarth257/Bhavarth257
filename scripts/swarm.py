@@ -12,7 +12,7 @@ import heapq
 import math
 import random
 
-from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, tone
+from common import YELLOW, BACK, RAMP, Scene, limb, line, move, n, tone
 
 BLUE, GREEN, WHITE = RAMP[1:]
 W, H = 420, 210
@@ -283,7 +283,7 @@ def swarm():
                             (fade, "opacity:1;transform:none"), (1, "opacity:0;transform:none")], cycle, 2)
         s.animate(f"n{i}", [(0, "opacity:.16"), (t, "opacity:.16"), (t + .01, "opacity:1"), (fade, "opacity:1"), (1, "opacity:.16")], cycle, 2)
         figure = "" if buried else '<circle cy="-11.6" r="2.3"/><path d="M-2.2-8.6h4.4v5h-.4V0H.2v-3.8h-.4V0h-1.6v-3.6h-.4z"/>'
-        people += (f'<g transform="translate({n(px)} {n(py)})" fill="{AMBER}"><g class="v{i}"><circle cy="-4" r="{26 if buried else 18}" fill="{s.halo(AMBER, .85 if buried else .6)}"/>{figure}'
+        people += (f'<g transform="translate({n(px)} {n(py)})" fill="{YELLOW}"><g class="v{i}"><circle cy="-4" r="{26 if buried else 18}" fill="{s.halo(YELLOW, .85 if buried else .6)}"/>{figure}'
                    f'<g transform="translate(0 -6)">{s.brackets(9, 9.5, 1.7)}</g></g></g>')
         pips += f'<g class="n{i}" transform="translate({W - 18 - (len(found) - 1 - order) * 11} 20)"><circle cy="-6" r="2"/><path d="M-2-3.3h4V5h-4z"/></g>'
 
@@ -295,7 +295,7 @@ def swarm():
                      f".g{k}{{fill:{tone(.17)};animation:g{k} {n(cycle)}s linear infinite}}"
                      f"@keyframes r{k}{{0%,{n(t * 100)}%{{opacity:0;transform:translateY(7px)}}{n(t * 100 + 2.2)}%,{n(fade * 100)}%{{opacity:1;transform:none}}100%{{opacity:0}}}}.r{k}{{animation:r{k} {n(cycle)}s ease-out infinite}}")
     s.add(pools, f'<g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6">{trails}</g>', solids,
-          f'<g stroke="{WHITE}" stroke-width="1" stroke-dasharray="3 5">{links}</g>', people, bodies, f'<g fill="{AMBER}">{pips}</g>')
+          f'<g stroke="{WHITE}" stroke-width="1" stroke-dasharray="3 5">{links}</g>', people, bodies, f'<g fill="{YELLOW}">{pips}</g>')
     s.save("swarm", "Three robots search a collapsed building together, map it room by room, find the victims and drive back out")
 
 

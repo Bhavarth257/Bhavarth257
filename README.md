@@ -47,7 +47,7 @@ Scores how much a rover should trust its GPS, from 0 to 1, and leans on wheels a
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Bhavarth257/haybales_ecommerce"><img src="assets/parali.svg" width="100%" alt="A truck carrying straw bales from a field to a biomass plant"></a>
+<a href="https://github.com/Bhavarth257/haybales_ecommerce"><img src="assets/parali.svg" width="100%" alt="Farmers selling straw through offers while trucks clear the fields before sowing, and one unlisted field burning"></a>
 <br>
 <b><a href="https://github.com/Bhavarth257/haybales_ecommerce">Parali Setu</a></b>
 <br>
@@ -67,4 +67,4 @@ Tell it a film and it will find a show and hold the best seats. The show parser,
 </tr>
 </table>
 
-<sub>Everything above is drawn by Python scripts. Five scenes are small simulations: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a> and <a href="scripts/seats.py">seats.py</a>. The rest is in <a href="scripts/banner.py">banner.py</a> and <a href="scripts/scenes.py">scenes.py</a>.</sub>
+<sub>Everything above is drawn by Python scripts, and every project scene is a small simulation: <a href="scripts/swarm.py">swarm.py</a>, <a href="scripts/drone.py">drone.py</a>, <a href="scripts/arm.py">arm.py</a>, <a href="scripts/gnss.py">gnss.py</a>, <a href="scripts/parali.py">parali.py</a> and <a href="scripts/seats.py">seats.py</a>. The banner is in <a href="scripts/banner.py">banner.py</a>.</sub>

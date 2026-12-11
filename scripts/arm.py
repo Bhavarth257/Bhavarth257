@@ -9,7 +9,7 @@ orientation, runs them forwards again to check, and measures how close the arms 
 
 import math
 
-from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, thin, tone
+from common import YELLOW, BACK, RAMP, Scene, limb, line, move, n, thin, tone
 
 BLUE, GREEN, WHITE = RAMP[1:]
 W, H = 420, 210
@@ -232,7 +232,7 @@ def arm():
     eye = s.p(-70, 20, 128)
     s.defs["eye"] = (f'<linearGradient id="eye" x2="0" y2="1"><stop stop-color="{GREEN}" stop-opacity=".3"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".04"/></linearGradient>')
     s.add(f'<path d="{line(area, True)}" fill="{GREEN}" fill-opacity=".07" stroke="{GREEN}" stroke-opacity=".5" stroke-dasharray="5 4"/>')
-    s.add(f'<g transform="{s.ground(*TOWER)}"><circle class="k" r="32" fill="{s.halo(AMBER, .55)}"/><rect x="-12" y="-12" width="24" height="24" rx="2" fill="{AMBER}" fill-opacity=".15" stroke="{AMBER}" stroke-width="1.8"/></g>')
+    s.add(f'<g transform="{s.ground(*TOWER)}"><circle class="k" r="32" fill="{s.halo(YELLOW, .55)}"/><rect x="-12" y="-12" width="24" height="24" rx="2" fill="{YELLOW}" fill-opacity=".15" stroke="{YELLOW}" stroke-width="1.8"/></g>')
 
     # shadows on the table
     for k, path in enumerate(cubes):
@@ -306,8 +306,8 @@ def arm():
                 play("n" + name, shade)
                 half = CUBE / 2
                 mark = f'<path d="M-4.5-4.5h3v3h-3zM1.5-4.5h3v3h-3zM-4.5 1.5h3v3h-3z" fill="{BACK}" opacity=".5"/>'
-                body += (f'<g class="m{name}"><rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="#5a3a08"/><g class="n{name}"><rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="{AMBER}"/></g>'
-                         f'<rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="none" stroke="#ffe0a0" stroke-width=".7"/>{mark}</g>')
+                body += (f'<g class="m{name}"><rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="#5c4a00"/><g class="n{name}"><rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="{YELLOW}"/></g>'
+                         f'<rect x="{-half}" y="{-half}" width="{CUBE}" height="{CUBE}" fill="none" stroke="#fff3a6" stroke-width=".7"/>{mark}</g>')
         late = .5 + k * .12
         s.animate(f"q{k}", [(0, "opacity:0"), (share(.1 + k * .1), "opacity:0"), (share(late), "opacity:1"), (share(fade), "opacity:1"), (1, "opacity:0")], cycle, 2)
         solids += f'<g class="q{k}">{body}</g>'
@@ -319,13 +319,13 @@ def arm():
         s.animate(f"c{k}", [(0, "opacity:0;transform:scale(1.9)"), (share(max(.05, start)), "opacity:0;transform:scale(1.9)"), (share(max(.1, start) + .3), "opacity:1;transform:none"),
                             (share(taken), "opacity:1;transform:none"), (share(taken + .2), "opacity:0;transform:none"), (1, "opacity:0;transform:none")], cycle, 0)
         a, b = s.p(x, y, CUBE / 2)
-        s.add(f'<g transform="translate({n(a)} {n(b)})"><g class="c{k}">{s.brackets(17, 17, 1.8).replace(AMBER, WHITE)}</g></g>')
+        s.add(f'<g transform="translate({n(a)} {n(b)})"><g class="c{k}">{s.brackets(17, 17, 1.8).replace(YELLOW, WHITE)}</g></g>')
     x, y = s.p(*MEET)
     ring = [(0, "opacity:0;transform:scale(.3)")]
     for t in flashes:
         ring += [(share(t) - .001, "opacity:0;transform:scale(.3)"), (share(t), "opacity:1;transform:scale(.3)"), (share(t + .7), "opacity:0;transform:scale(1)")]
     s.animate("g", ring + [(1, "opacity:0;transform:scale(.3)")], cycle, 0)
-    s.add(f'<g transform="translate({n(x)} {n(y)})"><g class="g"><circle r="34" fill="{s.halo(AMBER, .7)}"/><circle r="32" fill="none" stroke="{AMBER}" stroke-width="2"/></g></g>')
+    s.add(f'<g transform="translate({n(x)} {n(y)})"><g class="g"><circle r="34" fill="{s.halo(YELLOW, .7)}"/><circle r="32" fill="none" stroke="{YELLOW}" stroke-width="2"/></g></g>')
     s.save("arm", "Two six-joint robotic arms work together: one picks up cubes and hands them over in mid-air, the other stacks them into a tower")
 
 

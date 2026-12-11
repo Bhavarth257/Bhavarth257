@@ -10,7 +10,7 @@ of the band, and never across an aisle. The columns over the seats show that ran
 
 import random
 
-from common import AMBER, BACK, RAMP, Scene, line, move, n, tone
+from common import YELLOW, BACK, RAMP, Scene, line, move, n, tone
 
 BLUE, GREEN, WHITE = RAMP[1:]
 RED = "#ff4d6a"
@@ -112,7 +112,7 @@ def seats():
     seat("free", .66)
     seat("gone", .17, person=True)
     seat("thief", .5, RED, person=True)
-    seat("mine", 1, AMBER)
+    seat("mine", 1, YELLOW)
 
     def put(key, r, c):
         a, b = s.p(*place(r, c))
@@ -159,7 +159,7 @@ def seats():
         px, py, pz = place(*block[0])
         a, b = s.p(px + 23, py + 1, pz + 9)
         window(name, start, stop, .3, extra=(";transform:scale(1.7)", ";transform:none"))
-        s.add(f'<g transform="translate({n(a)} {n(b)})"><g class="{name}"><ellipse class="q" rx="42" ry="26" fill="{s.halo(AMBER, .6)}"/>{s.brackets(25, 15, 2)}</g></g>')
+        s.add(f'<g transform="translate({n(a)} {n(b)})"><g class="{name}"><ellipse class="q" rx="42" ry="26" fill="{s.halo(YELLOW, .6)}"/>{s.brackets(25, 15, 2)}</g></g>')
 
     # --- the request, the shows and the status ----------------------------------------
     s.add(f'<rect x="8" y="8" width="132" height="194" rx="8" fill="{BACK}" fill-opacity=".9" stroke="{tone(.34)}" stroke-width=".8"/>')
@@ -181,10 +181,10 @@ def seats():
         s.add(f'<g class="u{i}"><g class="n{i}" fill="{tone(.62)}">{text}</g><g class="g{i}"><circle cx="20" cy="{y - 3}" r="2.6" fill="{colours[group]}"/>{f"""<g fill="{GREEN}">{text}</g>""" if group == "exact" else ""}</g></g>')
     y = 59 + SHOWS.index(show) * 17
     window("pk", CHECK + len(SHOWS) * .5 + .2, END, .25)
-    s.add(f'<rect class="pk" x="13" y="{y}" width="122" height="15" rx="4" fill="none" stroke="{AMBER}" stroke-width="1.5"/>')
+    s.add(f'<rect class="pk" x="13" y="{y}" width="122" height="15" rx="4" fill="none" stroke="{YELLOW}" stroke-width="1.5"/>')
     status = [(.2, CHECK, "Reading the request", BLUE), (CHECK, CHECK + 3.1, f"Checking {len(SHOWS)} shows", GREEN), (CHECK + 3.1, SCAN, f"{len(exact)} fit, picked {show[0]}", GREEN),
-              (SCAN, LOCK, f"Ranking {len(first)} seat blocks", GREEN), (LOCK, STOLEN, f"Best: {label(best)}", AMBER), (STOLEN, AGAIN + .7, f"{ROWS[stolen[0]]}{stolen[1]} was just taken", RED),
-              (AGAIN + .7, END, f"New best: {label(final)}", AMBER)]
+              (SCAN, LOCK, f"Ranking {len(first)} seat blocks", GREEN), (LOCK, STOLEN, f"Best: {label(best)}", YELLOW), (STOLEN, AGAIN + .7, f"{ROWS[stolen[0]]}{stolen[1]} was just taken", RED),
+              (AGAIN + .7, END, f"New best: {label(final)}", YELLOW)]
     s.add(f'<path d="M16 168H132" stroke="{tone(.3)}" stroke-width=".8"/>')
     for i, (start, stop, text, colour) in enumerate(status):
         a, b = at(start), min(at(stop), .998)

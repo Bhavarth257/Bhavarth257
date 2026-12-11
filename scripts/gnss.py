@@ -12,7 +12,7 @@ import math
 import random
 from collections import deque
 
-from common import AMBER, BACK, RAMP, Scene, blend, limb, line, move, n, thin, tone
+from common import YELLOW, BACK, RAMP, Scene, blend, limb, line, move, n, thin, tone
 
 BLUE, GREEN, WHITE = RAMP[1:]
 RED = "#ff4d6a"
@@ -274,7 +274,7 @@ def gnss():
             k, t = i // 5, share(group[0]["t"])
             squares = "".join("<path d=\"M{:.1f} {:.1f}h3.6v3.6h-3.6z\"/>".format(*(v - 1.8 for v in at(*g["fix"], .3))) for g in group)
             s.css.append(f"@keyframes d{k}{{0%,{n(t * 100)}%{{opacity:0}}{n(t * 100 + .8)}%,97%{{opacity:1}}100%{{opacity:0}}}}.d{k}{{animation:d{k} {cycle}s linear infinite}}")
-            s.add(f'<g class="d{k}" fill="{AMBER}">{squares}</g>')
+            s.add(f'<g class="d{k}" fill="{YELLOW}">{squares}</g>')
             group = []
     # the trusted estimate
     points = [at(*r["est"], .3) for r in frames]
@@ -330,13 +330,13 @@ def gnss():
     left, right, top, bottom = 136, 404, 179, 200
     s.add(f'<rect x="8" y="172" width="404" height="32" rx="6" fill="{BACK}" fill-opacity=".86" stroke="{tone(.3)}" stroke-width=".8"/>')
     curve = [(left + (right - left) * r["t"] / lap, bottom - (bottom - top) * r["trust"]) for r in frames]
-    s.defs["level"] = (f'<linearGradient id="level" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{bottom}" y2="{top}"><stop offset=".2" stop-color="{RED}"/><stop offset=".5" stop-color="{AMBER}"/><stop offset=".75" stop-color="{GREEN}"/></linearGradient>')
+    s.defs["level"] = (f'<linearGradient id="level" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{bottom}" y2="{top}"><stop offset=".2" stop-color="{RED}"/><stop offset=".5" stop-color="{YELLOW}"/><stop offset=".75" stop-color="{GREEN}"/></linearGradient>')
     s.animate("w", [(0, f"transform:translateX({left - right}px)"), (1, "transform:none")], cycle, 1)
     s.add(f'<text x="{right}" y="187.5" text-anchor="end" style="font-size:8px" fill="{tone(.5)}">GPS trust</text>')
     s.defs["sweep"] = f'<clipPath id="sweep"><rect class="w" x="{left}" y="170" width="{right - left}" height="34"/></clipPath>'
     s.add(f'<path d="M{left} {top}H{right}M{left} {bottom}H{right}" stroke="{tone(.28)}" stroke-width=".7" stroke-dasharray="2 3"/>',
           f'<g clip-path="url(#sweep)"><path d="{line(curve + [(right, bottom), (left, bottom)], True)}" fill="url(#level)" fill-opacity=".18"/><path d="{line(curve)}" fill="none" stroke="url(#level)" stroke-width="1.7" stroke-linejoin="round"/></g>')
-    modes = {"Trusting GPS": GREEN, "Sky partly blocked": AMBER, "GPS jumped: ignored": RED, "GPS drifting: ignored": RED, "Wheels + IMU only": RED}
+    modes = {"Trusting GPS": GREEN, "Sky partly blocked": YELLOW, "GPS jumped: ignored": RED, "GPS drifting: ignored": RED, "Wheels + IMU only": RED}
 
     def mode(i):
         r, near = frames[i], frames[max(0, i - 10):i + 11]

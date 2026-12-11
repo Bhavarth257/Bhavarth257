@@ -10,7 +10,7 @@ by the same small angle turns the whole map in 3D.
 
 import math
 
-from common import AMBER, BACK, RAMP, Scene, ease, keyframes, mix, n, tone
+from common import YELLOW, BACK, RAMP, Scene, ease, keyframes, mix, n, tone
 
 W, H = 840, 300
 MIDDLE = (420, 152)
@@ -143,8 +143,8 @@ def main():
                      f'<g class="s"><path d="M0 0L92 -20A94 94 0 0 1 92 20z" fill="{RAMP[2]}" opacity=".16"/><path d="M0 0H94" stroke="{RAMP[3]}" stroke-width="1.6" opacity=".7"/></g>'
                      f'<circle r="94" fill="none" stroke="{RAMP[2]}" stroke-opacity=".22"/></g></g>')
         hull = "".join(f'<rect x="-11" y="{n(-6 - k * 1.5)}" width="22" height="12" rx="3.5" fill="{colour}"/>'
-                       for k, colour in enumerate((BACK, "#7a4a08", "#b97812", AMBER)))
-        bodies.append(f'<g class="r{lane}"><circle r="30" fill="{scene.halo(AMBER, .55)}"/>{hull}'
+                       for k, colour in enumerate((BACK, "#6b5600", "#b39300", YELLOW)))
+        bodies.append(f'<g class="r{lane}"><circle r="30" fill="{scene.halo(YELLOW, .55)}"/>{hull}'
                       f'<ellipse cy="-6" rx="4.2" ry="3.2" fill="{BACK}"/><ellipse cy="-8" rx="4.2" ry="3.2" fill="{RAMP[3]}"/></g>')
     scene.add(turn(floor + "".join(pools)))
     order = sorted(groups)

@@ -12,7 +12,7 @@ import heapq
 import math
 import random
 
-from common import AMBER, BACK, RAMP, Scene, limb, line, move, n, tone
+from common import YELLOW, BACK, RAMP, Scene, limb, line, move, n, tone
 
 BLUE, GREEN, WHITE = RAMP[1:]
 RED = "#ff4d6a"                       # an obstacle that was not on the map
@@ -311,8 +311,8 @@ def drone():
             window("v", lock, fade)
             s.animate("b", [(0, "transform:scale(2.4)"), (share(lock), "transform:scale(2.4);animation-timing-function:ease-out"), (share(lock) + .02, "transform:none"), (1, "transform:none")], cycle, 2)
             plane = " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-            body += (f'<g class="v"><circle cy="-6" r="22" fill="{s.halo(AMBER, .65)}"/><g transform="{plane}"><circle class="q" r="34" fill="none" stroke="{AMBER}" stroke-width="2"/></g>'
-                     f'<g fill="{AMBER}">{figure}</g><g transform="translate(0 -7)"><g class="b">{s.brackets(11, 11.5, 2)}</g></g></g>')
+            body += (f'<g class="v"><circle cy="-6" r="22" fill="{s.halo(YELLOW, .65)}"/><g transform="{plane}"><circle class="q" r="34" fill="none" stroke="{YELLOW}" stroke-width="2"/></g>'
+                     f'<g fill="{YELLOW}">{figure}</g><g transform="translate(0 -7)"><g class="b">{s.brackets(11, 11.5, 2)}</g></g></g>')
         s.add(f'<g class="w{i}">{body}</g>')
 
     # the GPS position, until the camera takes over
@@ -320,8 +320,8 @@ def drone():
     s.animate("g", marks + [(1, marks[-1][1])], cycle, 20)
     window("h", .0, lock)
     plane = " ".join(s.ground(0, 0).split()[:4]) + " 0 0)"
-    s.add(f'<g class="g"><g class="h"><g transform="{plane}"><circle r="26" fill="{AMBER}" fill-opacity=".12" stroke="{AMBER}" stroke-width="1.2" stroke-dasharray="4 4"/>'
-          f'<circle class="q" r="26" fill="none" stroke="{AMBER}" stroke-width="2"/></g><path d="M0-4L4 0 0 4-4 0z" fill="{AMBER}"/></g></g>')
+    s.add(f'<g class="g"><g class="h"><g transform="{plane}"><circle r="26" fill="{YELLOW}" fill-opacity=".12" stroke="{YELLOW}" stroke-width="1.2" stroke-dasharray="4 4"/>'
+          f'<circle class="q" r="26" fill="none" stroke="{YELLOW}" stroke-width="2"/></g><path d="M0-4L4 0 0 4-4 0z" fill="{YELLOW}"/></g></g>')
 
     # the drone: shadow on whatever is below, camera view, trail and body
     flight, shadow, look, beam, yaw = [], [], [], [], 0
@@ -350,7 +350,7 @@ def drone():
             dash.append((share(moments[i]), f"stroke-dashoffset:{tail - gone / total:.4f}"))
     s.css.append(f".t{{stroke-dasharray:{tail} 2}}")
     s.animate("t", dash + [(1, f"stroke-dashoffset:{-1 - tail}")], cycle, samples // 4)
-    s.defs["cone"] = (f'<linearGradient id="cone"><stop stop-color="{AMBER}" stop-opacity=".55"/><stop offset="1" stop-color="{AMBER}" stop-opacity=".1"/></linearGradient>')
+    s.defs["cone"] = (f'<linearGradient id="cone"><stop stop-color="{YELLOW}" stop-opacity=".55"/><stop offset="1" stop-color="{YELLOW}" stop-opacity=".1"/></linearGradient>')
     s.defs["fan"] = f'<radialGradient id="fan" gradientUnits="userSpaceOnUse" r="{CAMERA}"><stop stop-color="{GREEN}" stop-opacity=".55"/><stop offset="1" stop-color="{GREEN}" stop-opacity="0"/></radialGradient>'
     fan = f"M0 0L{n(CAMERA * math.cos(.5))} {n(-CAMERA * math.sin(.5))}A{CAMERA} {CAMERA} 0 0 1 {n(CAMERA * math.cos(.5))} {n(CAMERA * math.sin(.5))}z"
     rotors = "".join(f'<g transform="translate({a} {b})"><circle r="8" fill="{GREEN}" fill-opacity=".3" stroke="{WHITE}"/><path class="o" d="M-7.5 0H7.5" stroke="{WHITE}" stroke-width="1.8"/></g>'
